@@ -16,3 +16,6 @@ venv/
 
 # Archivos que suben los usuarios
 uploads/
+
+tempCodeRunnerFile.py
+docs/database/seed.sql
