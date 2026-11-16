@@ -9,8 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <title>Iniciar sesión | FormaTIC</title>
-    <link rel="stylesheet" href="../source/css/global.css">
-    <link rel="stylesheet" href="../source/css/login.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
 </head>
 
 <body>
@@ -18,10 +18,10 @@
     <!-- ===== Header ===== -->
     <header class="topbar">
         <div class="logo-container">
-            <img src="../source/img/logo-formatic.png" alt="Logo FormaTIC" class="logo-img">
+            <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo FormaTIC" class="logo-img">
             <span class="logo-text">Forma<span class="logo-highlight">TIC</span></span>
         </div>
-        <a href="landingpage.html" class="topbar-link">
+        <a href="/" class="topbar-link">
             <i class="fa-solid fa-arrow-left"></i> Volver al inicio
         </a>
     </header>
@@ -46,7 +46,7 @@
             </ul>
 
             <div class="login-image">
-                <img src="../source/img/Dashboard-bro.png" alt="FormaTIC Dashboard Ilustración">
+                <img src="../static/img/Dashboard-bro.png" alt="FormaTIC Dashboard Ilustración">
             </div>
         </section>
 

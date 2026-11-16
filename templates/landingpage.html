@@ -7,8 +7,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../source/css/global.css">
-    <link rel="stylesheet" href="../source/css/landingpage.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landingpage.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <title>Bienvenido</title>
 </head>
@@ -17,7 +17,7 @@
 
     <header class="topbar">
         <div class="logo-container">
-            <img src="../source/img/logo-formatic.png" alt="Logo FormaTIC" class="logo-img">
+            <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo FormaTIC" class="logo-img">
             <span class="logo-text">Forma<span class="logo-highlight">TIC</span></span>
         </div>
     </header>
@@ -33,7 +33,7 @@
                 entregables de cada formación.
             </p>
             <div class="hero-actions">
-                <a href="/templates/login.html" class="btn-primary">Empezar ahora</a>
+                <a href="/login" class="btn-primary">Empezar ahora</a>
                 <!-- Opcional: Un botón secundario -->
                 <a href="#" class="btn-secondary">Saber más</a>
             </div>
@@ -41,7 +41,7 @@
 
         <!-- Columna Derecha: Imagen / Ilustración ilustrativa -->
         <div class="hero-image">
-            <img src="../source/img/Dashboard-bro.png" alt="FormaTIC Dashboard Ilustración">
+            <img src="../static/img/Dashboard-bro.png" alt="FormaTIC Dashboard Ilustración">
         </div>
     </main>
 
