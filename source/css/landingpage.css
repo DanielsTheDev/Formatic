@@ -144,21 +144,6 @@ footer {
     overflow: hidden;
 }
 
-.footer-content {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding: 2.5rem 2rem;
-}
-
-.footer-text h1 {
-    margin: 0 0 0.25rem;
-    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
-    font-weight: 700;
-    color: #fff;
-}
 
 .footer-text h2 {
     margin: 0;
