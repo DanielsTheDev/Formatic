@@ -1,0 +1,455 @@
+/* ===== Variables (ajústalas con las de tu global.css) ===== */
+:root {
+    --f-verde: #3aaa00;
+    --f-verde-oscuro: #2d8a00;
+    --f-azul: #0d3b66;
+    --bg-gris: #f4f6f8;
+    --texto: #4b5563;
+    --borde: #e2e8f0;
+    --error: #dc2626;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-gris);
+    color: var(--texto);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ===== Header ===== */
+.topbar {
+    background-color: var(--bg-gris);
+    padding: 0.8rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+}
+
+.logo-img {
+    height: 50px;
+    width: auto;
+    display: block;
+}
+
+.logo-text {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--f-verde);
+    line-height: 1;
+    transform: translateY(6px);
+}
+
+.logo-highlight {
+    color: var(--f-azul);
+}
+
+.topbar-link {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--f-azul);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: color 0.2s ease;
+}
+
+.topbar-link:hover {
+    color: var(--f-verde);
+}
+
+/* ===== Contenedor principal ===== */
+.login-container {
+    flex: 1;
+    width: 100%;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 3rem 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3rem;
+}
+
+/* --- Columna izquierda: marca --- */
+.login-info {
+    flex: 1;
+    max-width: 560px;
+}
+
+.login-title {
+    font-size: 2.3rem;
+    font-weight: 700;
+    color: var(--f-azul);
+    line-height: 1.2;
+    margin-bottom: 1rem;
+}
+
+.highlight-verde {
+    color: var(--f-verde);
+}
+
+.login-description {
+    font-size: 1.05rem;
+    color: var(--texto);
+    line-height: 1.6;
+    margin-bottom: 1.8rem;
+}
+
+.login-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-bottom: 2rem;
+}
+
+.login-features li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.95rem;
+    color: var(--texto);
+}
+
+.login-features i {
+    color: var(--f-verde);
+    font-size: 1.05rem;
+}
+
+.login-image img {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    display: block;
+}
+
+/* --- Columna derecha: tarjeta de login --- */
+.login-card {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.09);
+}
+
+.login-card h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--f-azul);
+    margin-bottom: 0.35rem;
+}
+
+.login-sub {
+    font-size: 0.9rem;
+    color: var(--texto);
+    margin-bottom: 1.8rem;
+}
+
+.form-group {
+    margin-bottom: 1.15rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--f-azul);
+    margin-bottom: 0.4rem;
+}
+
+.input-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon>i.field-icon {
+    position: absolute;
+    left: 1rem;
+    color: #9aa5b1;
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+
+.input-icon input {
+    width: 100%;
+    padding: 0.85rem 1rem 0.85rem 2.7rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: #1f2937;
+    background: #ffffff;
+    border: 1px solid var(--borde);
+    border-radius: 4px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-icon input::placeholder {
+    color: #a8b1bb;
+}
+
+.input-icon input:focus {
+    outline: none;
+    border-color: var(--f-verde);
+    box-shadow: 0 0 0 3px rgba(58, 170, 0, 0.15);
+}
+
+.input-icon input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.input-icon input.has-toggle {
+    padding-right: 2.9rem;
+}
+
+.toggle-pw {
+    position: absolute;
+    right: 0.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #9aa5b1;
+    padding: 0.45rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    line-height: 1;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.toggle-pw:hover {
+    color: var(--f-verde);
+    background-color: rgba(58, 170, 0, 0.08);
+}
+
+.error-msg {
+    display: block;
+    color: var(--error);
+    font-size: 0.76rem;
+    margin-top: 0.3rem;
+}
+
+.form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0.3rem 0 1.6rem;
+    font-size: 0.85rem;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.check input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--f-verde);
+    cursor: pointer;
+}
+
+.link-verde {
+    color: var(--f-verde);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.link-verde:hover {
+    text-decoration: underline;
+}
+
+/* Botón principal (mismo estilo del landing) */
+.btn-primary {
+    display: block;
+    width: 100%;
+    padding: 0.85rem 1.8rem;
+    border: none;
+    border-radius: 4px;
+    background-color: var(--f-verde);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--f-verde-oscuro);
+    transform: translateY(-2px);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.login-footer {
+    margin-top: 1.6rem;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--texto);
+}
+
+/* ===== Footer (igual al del landing) ===== */
+footer {
+    background: linear-gradient(135deg, #3aaa00 0%, #2d8a00 100%);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+.team-title {
+    padding: 1rem 2rem;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.team-title p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.link-footer {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 2.5rem 2rem;
+    color: #fff;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.footer-col {
+    flex: 1;
+}
+
+.footer-logo {
+    display: inline-block;
+    margin-bottom: 1rem;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+}
+
+.footer-logo .accent {
+    color: #d9ffc2;
+}
+
+.footer-about {
+    max-width: 380px;
+    line-height: 1.8;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.footer-title {
+    margin-bottom: 1.2rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.footer-list {
+    list-style: none;
+}
+
+.footer-list li {
+    margin-bottom: 1rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.footer-list a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-list a:hover {
+    color: #fff;
+}
+
+.footer-contact i {
+    width: 1.8rem;
+    color: #d9ffc2;
+}
+
+.footer-contact a.accent {
+    color: #d9ffc2;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+    .login-container {
+        flex-direction: column;
+        text-align: center;
+        padding: 2.5rem 6%;
+        gap: 2.5rem;
+    }
+
+    .login-info {
+        max-width: 100%;
+    }
+
+    .login-features {
+        align-items: center;
+    }
+
+    .login-image {
+        display: none;
+    }
+
+    .login-card {
+        max-width: 440px;
+    }
+}
+
+@media (max-width: 600px) {
+    .login-title {
+        font-size: 1.8rem;
+    }
+
+    .login-card {
+        padding: 2rem 1.4rem;
+    }
+
+    .form-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+    }
+
+    .link-footer {
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+        padding: 2rem 1.5rem;
+        text-align: center;
+    }
+
+    .footer-about {
+        margin: 0 auto;
+    }
+}
