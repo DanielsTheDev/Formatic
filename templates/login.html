@@ -32,7 +32,7 @@
         <!-- Columna izquierda: marca -->
         <section class="login-info">
             <h1 class="login-title">
-                Bienvenido a <span class="highlight-verde">FormaTIC</span>
+                Bienvenido a <span class="highlight-verde">Forma</span><span class="highlight-azul">TIC</span>
             </h1>
             <p class="login-description">
                 Inicia sesión para gestionar tus proyectos formativos, revisar entregables
@@ -45,9 +45,6 @@
                 <li><i class="fa-solid fa-circle-check"></i> Comunicación directa instructor – aprendiz</li>
             </ul>
 
-            <div class="login-image">
-                <img src="../static/img/Dashboard-bro.png" alt="FormaTIC Dashboard Ilustración">
-            </div>
         </section>
 
         <!-- Columna derecha: formulario -->
@@ -63,11 +60,11 @@
             <form id="loginForm" action="/login" method="POST" novalidate>
 
                 <div class="form-group">
-                    <label for="email">Correo electrónico</label>
+                    <label for="email">Número de documento</label>
                     <div class="input-icon">
-                        <i class="fa-solid fa-envelope field-icon"></i>
-                        <input type="email" id="email" name="email" placeholder="tucorreo@ejemplo.com"
-                            autocomplete="username" required>
+                        <i class="fa-solid fa-id-card field-icon"></i>
+                        <input type="text" inputmode="numeric" maxlength="12" id="documento" name="documento"
+                            placeholder="123456789" autocomplete="username" required>
                     </div>
                     <span class="error-msg" id="emailError" aria-live="polite"></span>
                 </div>
@@ -87,18 +84,12 @@
                 </div>
 
                 <div class="form-row">
-                    <label class="check">
-                        <input type="checkbox" name="remember"> Recordarme
-                    </label>
                     <a href="#" class="link-verde">¿Olvidaste tu contraseña?</a>
                 </div>
 
                 <button type="submit" class="btn-primary">Iniciar sesión</button>
             </form>
 
-            <p class="login-footer">
-                ¿No tienes cuenta? <a href="#" class="link-verde">Regístrate</a>
-            </p>
         </section>
 
     </main>

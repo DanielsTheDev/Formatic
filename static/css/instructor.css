@@ -1,0 +1,314 @@
+/* Variables complementarias para estados y superficies del panel */
+:root {
+    --panel-surface: #ffffff;
+    --panel-muted: #4b5563;
+    --badge-activo-bg: #dcfce7;
+    --badge-activo-text: #166534;
+    --badge-pausa-bg: #fef3c7;
+    --badge-pausa-text: #92400e;
+    --badge-finalizado-bg: #e2e8f0;
+    --badge-finalizado-text: #1e293b;
+    --badge-entregada-bg: #dbeafe;
+    --badge-entregada-text: #1e40af;
+    --badge-revision-bg: #ffedd5;
+    --badge-revision-text: #9a3412;
+}
+
+/* Foco visible para navegación accesible por teclado */
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid var(--f-azul);
+    outline-offset: 2px;
+}
+
+/* Encabezado superior del instructor */
+.instructor-header {
+    background-color: var(--panel-surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.instructor-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.instructor-greeting {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--f-azul);
+}
+
+.btn-logout {
+    display: inline-block;
+    padding: 0.45rem 0.95rem;
+    border-radius: 4px;
+    border: 1.5px solid var(--f-azul);
+    color: var(--f-azul);
+    background-color: transparent;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-logout:hover {
+    background-color: var(--f-azul);
+    color: var(--panel-surface);
+}
+
+/* Contenedor principal del panel */
+.instructor-main {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2.2rem 5% 3.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.8rem;
+}
+
+/* Secciones y encabezados de sección */
+.instructor-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+.section-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--f-azul);
+}
+
+.section-subtitle {
+    font-size: 0.92rem;
+    color: var(--panel-muted);
+    margin-top: 0.2rem;
+}
+
+/* Botones de acción en secciones y tarjetas */
+.btn-instructor-primary {
+    display: inline-block;
+    padding: 0.7rem 1.35rem;
+    border-radius: 4px;
+    background-color: var(--f-verde);
+    color: var(--panel-surface);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-instructor-primary:hover {
+    background-color: var(--f-verde-oscuro, #2d8a00);
+    transform: translateY(-1px);
+}
+
+.btn-secondary-action,
+.btn-table-action {
+    display: inline-block;
+    padding: 0.48rem 1rem;
+    border-radius: 4px;
+    background-color: var(--f-azul);
+    color: var(--panel-surface);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.btn-secondary-action:hover,
+.btn-table-action:hover {
+    background-color: var(--f-verde);
+}
+
+/* Cuadrícula y tarjetas de proyectos */
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+}
+
+.project-card {
+    background-color: var(--panel-surface);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.project-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.project-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--f-azul);
+    line-height: 1.3;
+}
+
+.project-description {
+    font-size: 0.9rem;
+    color: var(--panel-muted);
+    line-height: 1.5;
+}
+
+.project-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.86rem;
+    color: var(--text-primary, #0f172a);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--borde);
+}
+
+.project-card-footer {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Insignias de estado de proyectos */
+.status-badge,
+.entrega-badge {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-activo {
+    background-color: var(--badge-activo-bg);
+    color: var(--badge-activo-text);
+}
+
+.status-pausa {
+    background-color: var(--badge-pausa-bg);
+    color: var(--badge-pausa-text);
+}
+
+.status-finalizado {
+    background-color: var(--badge-finalizado-bg);
+    color: var(--badge-finalizado-text);
+}
+
+.status-neutro {
+    background-color: var(--borde);
+    color: var(--text-primary, #0f172a);
+}
+
+/* Insignias de estado de entregas */
+.entrega-entregada {
+    background-color: var(--badge-entregada-bg);
+    color: var(--badge-entregada-text);
+}
+
+.entrega-revision {
+    background-color: var(--badge-revision-bg);
+    color: var(--badge-revision-text);
+}
+
+/* Tabla de entregas por revisar */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--panel-surface);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.submissions-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 680px;
+}
+
+.submissions-table th,
+.submissions-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--borde);
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+.submissions-table th {
+    background-color: var(--bg-gris);
+    color: var(--f-azul);
+    font-weight: 700;
+}
+
+.submissions-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.submissions-table tbody tr:hover {
+    background-color: var(--bg-body, #f8fafc);
+}
+
+/* Estados vacíos */
+.empty-state {
+    background-color: var(--panel-surface);
+    border: 1px dashed var(--borde);
+    border-radius: 8px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+.empty-state-text {
+    font-size: 0.95rem;
+    color: var(--panel-muted);
+}
+
+/* Adaptación para tablet */
+@media (max-width: 1024px) {
+    .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Adaptación para celular */
+@media (max-width: 640px) {
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-header {
+        align-items: flex-start;
+    }
+
+    .btn-instructor-primary {
+        width: 100%;
+        text-align: center;
+    }
+
+    .submissions-table {
+        min-width: 600px;
+    }
+}

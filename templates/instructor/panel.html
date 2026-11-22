@@ -1,0 +1,119 @@
+{% extends "instructor/base.html" %}
+
+{% block titulo %}Panel del Instructor | FormaTIC{% endblock %}
+
+{% block contenido %}
+<!-- Contenido principal del panel del instructor -->
+<main class="instructor-main">
+    <!-- Sección de proyectos formativos -->
+    <section id="proyectos" class="instructor-section" aria-labelledby="titulo-proyectos">
+        <div class="section-header">
+            <div>
+                <h1 id="titulo-proyectos" class="section-title">Mis proyectos</h1>
+                <p class="section-subtitle">Gestiona tus proyectos formativos y revisa el avance de tus aprendices.</p>
+            </div>
+            <a href="{{ url_for('crear_proyecto') }}" class="btn-instructor-primary">Crear proyecto</a>
+        </div>
+
+        {% if proyectos %}
+        <!-- Cuadrícula de tarjetas de proyectos -->
+        <div class="projects-grid">
+            {% for proyecto in proyectos %}
+            <article class="project-card">
+                <div class="project-card-top">
+                    <h2 class="project-title">{{ proyecto.nombre_proyecto }}</h2>
+
+                    {% if proyecto.estado == 'activo' %}
+                    <span class="status-badge status-activo">Activo</span>
+                    {% elif proyecto.estado == 'en_pausa' %}
+                    <span class="status-badge status-pausa">En pausa</span>
+                    {% elif proyecto.estado == 'finalizado' %}
+                    <span class="status-badge status-finalizado">Finalizado</span>
+                    {% else %}
+                    <span class="status-badge status-neutro">{{ proyecto.estado }}</span>
+                    {% endif %}
+                </div>
+
+                <p class="project-description">{{ proyecto.descripcion }}</p>
+
+                <div class="project-meta">
+                    <p class="project-dates">
+                        <strong>Fechas:</strong> {{ proyecto.fecha_inicio }} – {{ proyecto.fecha_fin }}
+                    </p>
+                    <p class="project-members">
+                        <strong>Aprendices:</strong> {{ proyecto.total_integrantes }}
+                    </p>
+                </div>
+
+                <div class="project-card-footer">
+                    <a href="{{ url_for('ver_proyecto', id_proyecto=proyecto.id_proyecto) }}"
+                        class="btn-secondary-action">Abrir</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Estado vacío cuando no hay proyectos -->
+        <div class="empty-state">
+            <p class="empty-state-text">Aún no tienes proyectos asignados o creados. Crea el primero para comenzar.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Sección de entregas pendientes por revisar -->
+    <section id="entregas" class="instructor-section" aria-labelledby="titulo-entregas">
+        <div class="section-header">
+            <div>
+                <h2 id="titulo-entregas" class="section-title">Entregas por revisar</h2>
+                <p class="section-subtitle">Consulta las evidencias enviadas por los aprendices y califícalas.</p>
+            </div>
+        </div>
+
+        {% if entregas %}
+        <!-- Contenedor desplazable en pantallas pequeñas -->
+        <div class="table-responsive">
+            <table class="submissions-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Aprendiz</th>
+                        <th scope="col">Actividad</th>
+                        <th scope="col">Proyecto</th>
+                        <th scope="col">Fecha de entrega</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entrega in entregas %}
+                    <tr>
+                        <td data-label="Aprendiz">{{ entrega.aprendiz_nombre }}</td>
+                        <td data-label="Actividad">{{ entrega.actividad }}</td>
+                        <td data-label="Proyecto">{{ entrega.proyecto }}</td>
+                        <td data-label="Fecha de entrega">{{ entrega.fecha_entrega_real }}</td>
+                        <td data-label="Estado">
+                            {% if entrega.estado == 'entregada' %}
+                            <span class="entrega-badge entrega-entregada">Entregada</span>
+                            {% elif entrega.estado == 'en_revision' %}
+                            <span class="entrega-badge entrega-revision">En revisión</span>
+                            {% else %}
+                            <span class="entrega-badge">{{ entrega.estado }}</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Acción">
+                            <a href="{{ url_for('revisar_entrega', id_asignacion=entrega.id_asignacion) }}"
+                                class="btn-table-action">Revisar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Estado vacío cuando no hay entregas pendientes -->
+        <div class="empty-state">
+            <p class="empty-state-text">No tienes entregas pendientes por revisar en este momento.</p>
+        </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

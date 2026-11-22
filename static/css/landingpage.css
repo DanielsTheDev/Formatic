@@ -1,9 +1,10 @@
 /* --- Header --- */
 .topbar {
-    background-color: var(--bg-gris);
     padding: 0.8rem 1.5rem;
     display: flex;
-    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--borde);
 }
 
 .logo-container {

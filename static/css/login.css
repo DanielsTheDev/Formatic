@@ -26,12 +26,12 @@ body {
 
 /* ===== Header ===== */
 .topbar {
-    background-color: var(--bg-gris);
     padding: 0.8rem 1.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    border-bottom: 1px solid var(--borde);
 }
 
 .logo-container {
@@ -246,8 +246,7 @@ body {
 
 .form-row {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 1rem;
     margin: 0.3rem 0 1.6rem;
     font-size: 0.85rem;
@@ -304,13 +303,6 @@ body {
 
 .btn-primary:active {
     transform: translateY(0);
-}
-
-.login-footer {
-    margin-top: 1.6rem;
-    text-align: center;
-    font-size: 0.88rem;
-    color: var(--texto);
 }
 
 /* ===== Footer (igual al del landing) ===== */
