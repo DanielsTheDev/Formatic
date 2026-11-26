@@ -2,36 +2,41 @@
 <html lang="es">
 
 <head>
+    <!-- Metadatos básicos y configuración de vista -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | FormaTIC</title>
+
+    <!-- Fuentes tipográficas e íconos -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <title>Iniciar sesión | FormaTIC</title>
+
+    <!-- Hojas de estilo -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
 </head>
 
 <body>
 
-    <!-- ===== Header ===== -->
+    <!-- Encabezado superior con marca y enlace de regreso -->
     <header class="topbar">
         <div class="logo-container">
             <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo FormaTIC" class="logo-img">
             <span class="logo-text">Forma<span class="logo-highlight">TIC</span></span>
         </div>
-        <a href="/" class="topbar-link">
+        <a href="{{ url_for('landing_page') }}" class="topbar-link">
             <i class="fa-solid fa-arrow-left"></i> Volver al inicio
         </a>
     </header>
 
-    <!-- ===== Login ===== -->
+    <!-- Contenido principal: información de la plataforma y tarjeta de acceso -->
     <main class="login-container">
 
-        <!-- Columna izquierda: marca -->
-        <section class="login-info">
-            <h1 class="login-title">
+        <!-- Columna izquierda: presentación de FormaTIC -->
+        <section class="login-info" aria-labelledby="loginWelcomeTitle">
+            <h1 id="loginWelcomeTitle" class="login-title">
                 Bienvenido a <span class="highlight-verde">Forma</span><span class="highlight-azul">TIC</span>
             </h1>
             <p class="login-description">
@@ -44,37 +49,53 @@
                 <li><i class="fa-solid fa-circle-check"></i> Entregas y revisiones centralizadas</li>
                 <li><i class="fa-solid fa-circle-check"></i> Comunicación directa instructor – aprendiz</li>
             </ul>
-
         </section>
 
-        <!-- Columna derecha: formulario -->
-        <section class="login-card">
-            <h2>Iniciar sesión</h2>
+        <!-- Columna derecha: formulario de inicio de sesión -->
+        <section class="login-card" aria-labelledby="loginCardTitle">
+            <h2 id="loginCardTitle">Iniciar sesión</h2>
             <p class="login-sub">Ingresa tus credenciales para continuar</p>
 
+            <!-- Alerta de validación del lado del cliente -->
             <div class="alert alert-error" id="loginAlert" role="alert" aria-live="assertive" hidden>
                 <i class="fa-solid fa-circle-exclamation"></i>
-                <span id="loginAlertText">Credenciales incorrectas. Verifica tu correo y contraseña.</span>
+                <span id="loginAlertText">Verifica los datos ingresados e inténtalo de nuevo.</span>
             </div>
 
-            <form id="loginForm" action="/login" method="POST" novalidate>
+            <form id="loginForm" action="{{ url_for('login') }}" method="POST" novalidate>
 
+                <!-- Campo 1: selector de rol -->
                 <div class="form-group">
-                    <label for="email">Número de documento</label>
+                    <label for="rol">Ingresar como</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-user-tag field-icon"></i>
+                        <select id="rol" name="rol" required>
+                            <option value="" selected disabled>Selecciona un rol</option>
+                            <option value="instructor">Instructor</option>
+                            <option value="aprendiz">Aprendiz</option>
+                        </select>
+                    </div>
+                    <span class="error-msg" id="rolError" aria-live="polite"></span>
+                </div>
+
+                <!-- Campo 2: número de documento -->
+                <div class="form-group">
+                    <label for="documento">Número de documento</label>
                     <div class="input-icon">
                         <i class="fa-solid fa-id-card field-icon"></i>
-                        <input type="text" inputmode="numeric" maxlength="12" id="documento" name="documento"
-                            placeholder="123456789" autocomplete="username" required>
+                        <input type="text" id="documento" name="documento" inputmode="numeric" maxlength="12"
+                            placeholder="Ingresa tu número de documento" autocomplete="username" required>
                     </div>
                     <span class="error-msg" id="emailError" aria-live="polite"></span>
                 </div>
 
+                <!-- Campo 3: contraseña -->
                 <div class="form-group">
                     <label for="password">Contraseña</label>
                     <div class="input-icon">
                         <i class="fa-solid fa-lock field-icon"></i>
-                        <input type="password" id="password" name="password" class="has-toggle" placeholder="••••••••"
-                            autocomplete="current-password" required>
+                        <input type="password" id="password" name="password" class="has-toggle"
+                            placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
                         <button type="button" class="toggle-pw" id="togglePw" aria-label="Mostrar contraseña"
                             aria-pressed="false">
                             <i class="fa-solid fa-eye"></i>
@@ -83,56 +104,62 @@
                     <span class="error-msg" id="pwError" aria-live="polite"></span>
                 </div>
 
+                <!-- Enlace de recuperación de contraseña -->
                 <div class="form-row">
                     <a href="#" class="link-verde">¿Olvidaste tu contraseña?</a>
                 </div>
 
+                <!-- Mensaje de error devuelto por el servidor (Flask) -->
+                {% if error %}
+                <div class="server-error" role="alert" aria-live="assertive">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <!-- Botón de envío -->
                 <button type="submit" class="btn-primary">Iniciar sesión</button>
             </form>
-
         </section>
 
     </main>
 
-    <!-- ===== Footer ===== -->
+    <!-- Pie de página institucional -->
     <footer>
         <div class="team-title">
             <p>© 2026 JDES Solutions. Todos los derechos reservados.</p>
         </div>
 
         <div class="link-footer">
-
             <div class="footer-col">
-                <a href="#" class="footer-logo">Forma<span class="accent">TIC</span></a>
+                <a href="{{ url_for('landing_page') }}" class="footer-logo">Forma<span class="accent">TIC</span></a>
                 <p class="footer-about">
-                    Somos una empresa joven que siempre busca ideas nuevas y creativas
-                    para ayudarte con nuestros productos en tu trabajo diario.
+                    Plataforma orientada a la gestión y seguimiento de proyectos formativos
+                    para instructores y aprendices.
                 </p>
             </div>
 
             <div class="footer-col">
                 <h3 class="footer-title">Contacto</h3>
                 <ul class="footer-list footer-contact">
-                    <li><i class="fa-solid fa-location-dot"></i>Via Rossini 10, 10136 Turín, Italia</li>
-                    <li><i class="fa-solid fa-phone"></i>Teléfono: (0039) 333 12 68 347</li>
-                    <li><i class="fa-solid fa-envelope"></i>Email: <a href="mailto:hello@domain.com"
-                            class="accent">hello@domain.com</a></li>
-                    <li><i class="fa-brands fa-skype"></i>Skype: you_online</li>
+                    <li><i class="fa-solid fa-location-dot"></i>Centro de formación SENA</li>
+                    <li><i class="fa-solid fa-phone"></i>Soporte FormaTIC</li>
+                    <li><i class="fa-solid fa-envelope"></i>Correo: <a href="mailto:soporte@formatic.edu.co"
+                            class="accent">soporte@formatic.edu.co</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
                 <h3 class="footer-title">Enlaces</h3>
                 <ul class="footer-list">
-                    <li><a href="#">Inicio</a></li>
-                    <li><a href="#">Características</a></li>
-                    <li><a href="#">Cómo funciona</a></li>
+                    <li><a href="{{ url_for('landing_page') }}">Inicio</a></li>
+                    <li><a href="{{ url_for('landing_page') }}#caracteristicas">Características</a></li>
+                    <li><a href="{{ url_for('landing_page') }}#como-funciona">Cómo funciona</a></li>
                 </ul>
             </div>
-
         </div>
     </footer>
-
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
 </body>
 
 </html>
