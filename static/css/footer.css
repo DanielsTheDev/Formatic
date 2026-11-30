@@ -1,0 +1,130 @@
+/* ===== Footer institucional FormaTIC ===== */
+.site-footer {
+    background-color: #0d3b66;
+    border-top: 3px solid var(--f-verde);
+    color: rgba(255, 255, 255, 0.8);
+    margin-top: auto;
+}
+
+.footer-main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2.75rem 6% 2.25rem;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 2.5rem;
+}
+
+/* --- Marca --- */
+.footer-logo {
+    display: inline-block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    margin-bottom: 0.85rem;
+}
+
+.footer-logo-forma {
+    color: var(--f-verde);
+}
+
+.footer-logo-tic {
+    color: #ffffff;
+}
+
+.footer-about {
+    max-width: 340px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.72);
+}
+
+/* --- Columnas --- */
+.footer-heading {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 0.9rem;
+}
+
+.footer-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.footer-list li {
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.footer-list a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.footer-list a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.footer-contact a {
+    color: #8ee052;
+}
+
+.footer-contact a:hover {
+    color: #b4f085;
+}
+
+/* --- Barra inferior --- */
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer-bottom-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.1rem 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* --- Responsive --- */
+@media (max-width: 800px) {
+    .footer-main {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-about {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 540px) {
+    .footer-main {
+        grid-template-columns: 1fr;
+        padding: 2.25rem 6% 1.75rem;
+        gap: 1.75rem;
+    }
+
+    .footer-bottom-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

@@ -1,0 +1,39 @@
+<!-- Pie de página institucional compartido -->
+<footer class="site-footer">
+    <div class="footer-main">
+        <div class="footer-brand">
+            <a href="{{ url_for('landing_page') }}" class="footer-logo">
+                <span class="footer-logo-forma">Forma</span><span class="footer-logo-tic">TIC</span>
+            </a>
+            <p class="footer-about">
+                Gestión y seguimiento de proyectos formativos para instructores y aprendices.
+            </p>
+        </div>
+
+        <nav class="footer-col" aria-label="Navegación del pie de página">
+            <h3 class="footer-heading">Plataforma</h3>
+            <ul class="footer-list">
+                <li><a href="{{ url_for('landing_page') }}">Inicio</a></li>
+                <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
+                <li><a href="{{ url_for('landing_page') }}#caracteristicas">Características</a></li>
+                <li><a href="{{ url_for('landing_page') }}#como-funciona">Cómo funciona</a></li>
+            </ul>
+        </nav>
+
+        <div class="footer-col">
+            <h3 class="footer-heading">Contacto</h3>
+            <ul class="footer-list footer-contact">
+                <li>Centro de formación SENA</li>
+                <li>Soporte técnico FormaTIC</li>
+                <li><a href="mailto:soporte@formatic.edu.co">soporte@formatic.edu.co</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <div class="footer-bottom-inner">
+            <span>© 2026 JDES Solutions. Todos los derechos reservados.</span>
+            <span>FormaTIC · Proyecto formativo SENA</span>
+        </div>
+    </div>
+</footer>

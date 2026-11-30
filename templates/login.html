@@ -16,6 +16,7 @@
     <!-- Hojas de estilo -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
 </head>
 
 <body>
@@ -126,41 +127,7 @@
 
     </main>
 
-    <!-- Pie de página institucional -->
-    <footer>
-        <div class="team-title">
-            <p>© 2026 JDES Solutions. Todos los derechos reservados.</p>
-        </div>
-
-        <div class="link-footer">
-            <div class="footer-col">
-                <a href="{{ url_for('landing_page') }}" class="footer-logo">Forma<span class="accent">TIC</span></a>
-                <p class="footer-about">
-                    Plataforma orientada a la gestión y seguimiento de proyectos formativos
-                    para instructores y aprendices.
-                </p>
-            </div>
-
-            <div class="footer-col">
-                <h3 class="footer-title">Contacto</h3>
-                <ul class="footer-list footer-contact">
-                    <li><i class="fa-solid fa-location-dot"></i>Centro de formación SENA</li>
-                    <li><i class="fa-solid fa-phone"></i>Soporte FormaTIC</li>
-                    <li><i class="fa-solid fa-envelope"></i>Correo: <a href="mailto:soporte@formatic.edu.co"
-                            class="accent">soporte@formatic.edu.co</a></li>
-                </ul>
-            </div>
-
-            <div class="footer-col">
-                <h3 class="footer-title">Enlaces</h3>
-                <ul class="footer-list">
-                    <li><a href="{{ url_for('landing_page') }}">Inicio</a></li>
-                    <li><a href="{{ url_for('landing_page') }}#caracteristicas">Características</a></li>
-                    <li><a href="{{ url_for('landing_page') }}#como-funciona">Cómo funciona</a></li>
-                </ul>
-            </div>
-        </div>
-    </footer>
+    {% include "partials/footer.html" %}
     <script src="{{ url_for('static', filename='js/login.js') }}"></script>
 </body>
 
