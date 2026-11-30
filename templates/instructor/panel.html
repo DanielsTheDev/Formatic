@@ -5,6 +5,16 @@
 {% block contenido %}
 <!-- Contenido principal del panel del instructor -->
 <main class="instructor-main">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, texto in mensajes %}
+            <div class="flash-banner flash-{{ categoria }}" role="status">
+                {{ texto }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
     <!-- Sección de proyectos formativos -->
     <section id="proyectos" class="instructor-section" aria-labelledby="titulo-proyectos">
         <div class="section-header">
@@ -12,7 +22,9 @@
                 <h1 id="titulo-proyectos" class="section-title">Mis proyectos</h1>
                 <p class="section-subtitle">Gestiona tus proyectos formativos y revisa el avance de tus aprendices.</p>
             </div>
-            <a href="{{ url_for('instructor.crear_proyecto') }}" class="btn-instructor-primary">Crear proyecto</a>
+            <button type="button" id="btnAbrirCrearProyecto" class="btn-instructor-primary">
+                Crear proyecto
+            </button>
         </div>
 
         {% if proyectos %}
@@ -115,4 +127,128 @@
         {% endif %}
     </section>
 </main>
+
+<!-- Modal flotante para crear un nuevo proyecto y asignar aprendices -->
+<div class="modal-backdrop" id="modalCrearProyecto" role="dialog" aria-modal="true"
+    aria-labelledby="tituloModalProyecto" {% if not abrir_modal %}hidden{% endif %}>
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 id="tituloModalProyecto" class="modal-title">Crear proyecto formativo</h2>
+                <p class="modal-subtitle">Configura el proyecto y asigna los aprendices participantes.</p>
+            </div>
+            <button type="button" class="modal-close" id="btnCerrarModal" aria-label="Cerrar ventana">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('instructor.crear_proyecto') }}" method="POST" class="modal-form">
+            <div class="modal-body">
+                {% if error_proyecto %}
+                <div class="form-alert form-alert-error" role="alert">
+                    {{ error_proyecto }}
+                </div>
+                {% endif %}
+
+                <div class="form-field">
+                    <label for="nombre_proyecto">Nombre del proyecto</label>
+                    <input type="text" id="nombre_proyecto" name="nombre_proyecto" maxlength="200" required
+                        placeholder="Ej. Sistema de gestión de inventarios"
+                        value="{{ datos.get('nombre_proyecto', '') }}">
+                </div>
+
+                <div class="form-field">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" name="descripcion" rows="2" maxlength="500" required
+                        placeholder="Describe brevemente el alcance del proyecto.">{{ datos.get('descripcion', '') }}</textarea>
+                </div>
+
+                <div class="form-field">
+                    <label for="objetivos">Objetivos</label>
+                    <textarea id="objetivos" name="objetivos" rows="2" maxlength="500" required
+                        placeholder="Indica los objetivos principales del proyecto.">{{ datos.get('objetivos', '') }}</textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="fecha_inicio">Fecha de inicio</label>
+                        <input type="date" id="fecha_inicio" name="fecha_inicio" required
+                            value="{{ datos.get('fecha_inicio', '') }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="fecha_fin">Fecha de finalización</label>
+                        <input type="date" id="fecha_fin" name="fecha_fin" required
+                            value="{{ datos.get('fecha_fin', '') }}">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="id_metodologia">Metodología</label>
+                        <select id="id_metodologia" name="id_metodologia" required>
+                            <option value="" disabled {% if not datos.get('id_metodologia') %}selected{% endif %}>
+                                Selecciona una metodología
+                            </option>
+                            {% for metodologia in metodologias %}
+                            <option value="{{ metodologia.id_metodologia }}"
+                                {% if datos.get('id_metodologia') == (metodologia.id_metodologia|string) %}selected{% endif %}>
+                                {{ metodologia.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="estado">Estado inicial</label>
+                        <select id="estado" name="estado" required>
+                            <option value="activo" {% if datos.get('estado', 'activo') == 'activo' %}selected{% endif %}>Activo</option>
+                            <option value="en_pausa" {% if datos.get('estado') == 'en_pausa' %}selected{% endif %}>En pausa</option>
+                            <option value="finalizado" {% if datos.get('estado') == 'finalizado' %}selected{% endif %}>Finalizado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Asignación opcional de aprendices (RF06) -->
+                <div class="form-field">
+                    <div class="aprendices-header">
+                        <label for="buscarAprendiz">Asignar aprendices (opcional)</label>
+                        <span class="aprendices-count" id="contadorAprendices">0 seleccionados</span>
+                    </div>
+
+                    {% if aprendices %}
+                    <input type="search" id="buscarAprendiz" class="aprendices-search"
+                        placeholder="Buscar aprendiz por nombre o documento...">
+
+                    <div class="aprendices-list" id="listaAprendices">
+                        {% for aprendiz in aprendices %}
+                        <label class="aprendiz-item"
+                            data-filtro="{{ (aprendiz.nombre ~ ' ' ~ aprendiz.apellido ~ ' ' ~ aprendiz.n_documento)|lower }}">
+                            <input type="checkbox" name="aprendices" value="{{ aprendiz.id_aprendiz }}"
+                                {% if (aprendiz.id_aprendiz|string) in seleccionados %}checked{% endif %}>
+                            <span class="aprendiz-info">
+                                <span class="aprendiz-nombre">{{ aprendiz.nombre }} {{ aprendiz.apellido }}</span>
+                                <span class="aprendiz-doc">Doc. {{ aprendiz.n_documento }}</span>
+                            </span>
+                        </label>
+                        {% endfor %}
+                        <p class="aprendices-vacio" id="sinResultadosAprendiz" hidden>
+                            No se encontraron aprendices con esa búsqueda.
+                        </p>
+                    </div>
+                    {% else %}
+                    <p class="aprendices-vacio">No hay aprendices activos registrados todavía.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" id="btnCancelarModal">Cancelar</button>
+                <button type="submit" class="btn-instructor-primary">Guardar proyecto</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/panel.js') }}"></script>
 {% endblock %}
