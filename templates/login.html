@@ -27,7 +27,7 @@
             <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo FormaTIC" class="logo-img">
             <span class="logo-text">Forma<span class="logo-highlight">TIC</span></span>
         </div>
-        <a href="{{ url_for('landing_page') }}" class="topbar-link">
+        <a href="{{ url_for('auth.landing_page') }}" class="topbar-link">
             <i class="fa-solid fa-arrow-left"></i> Volver al inicio
         </a>
     </header>
@@ -68,7 +68,7 @@
                 </button>
             </div>
 
-            <form id="loginForm" action="{{ url_for('login') }}" method="POST" novalidate>
+            <form id="loginForm" action="{{ url_for('auth.login') }}" method="POST" novalidate>
 
                 <!-- Campo 1: selector de rol -->
                 <div class="form-group">

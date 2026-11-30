@@ -2,7 +2,7 @@
 <footer class="site-footer">
     <div class="footer-main">
         <div class="footer-brand">
-            <a href="{{ url_for('landing_page') }}" class="footer-logo">
+            <a href="{{ url_for('auth.landing_page') }}" class="footer-logo">
                 <span class="footer-logo-forma">Forma</span><span class="footer-logo-tic">TIC</span>
             </a>
             <p class="footer-about">
@@ -13,10 +13,10 @@
         <nav class="footer-col" aria-label="Navegación del pie de página">
             <h3 class="footer-heading">Plataforma</h3>
             <ul class="footer-list">
-                <li><a href="{{ url_for('landing_page') }}">Inicio</a></li>
-                <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
-                <li><a href="{{ url_for('landing_page') }}#caracteristicas">Características</a></li>
-                <li><a href="{{ url_for('landing_page') }}#como-funciona">Cómo funciona</a></li>
+                <li><a href="{{ url_for('auth.landing_page') }}">Inicio</a></li>
+                <li><a href="{{ url_for('auth.login') }}">Iniciar sesión</a></li>
+                <li><a href="{{ url_for('auth.landing_page') }}#caracteristicas">Características</a></li>
+                <li><a href="{{ url_for('auth.landing_page') }}#como-funciona">Cómo funciona</a></li>
             </ul>
         </nav>
 

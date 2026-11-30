@@ -12,7 +12,7 @@
                 <h1 id="titulo-proyectos" class="section-title">Mis proyectos</h1>
                 <p class="section-subtitle">Gestiona tus proyectos formativos y revisa el avance de tus aprendices.</p>
             </div>
-            <a href="{{ url_for('crear_proyecto') }}" class="btn-instructor-primary">Crear proyecto</a>
+            <a href="{{ url_for('instructor.crear_proyecto') }}" class="btn-instructor-primary">Crear proyecto</a>
         </div>
 
         {% if proyectos %}
@@ -45,7 +45,7 @@
                 </div>
 
                 <div class="project-card-footer">
-                    <a href="{{ url_for('ver_proyecto', id_proyecto=proyecto.id_proyecto) }}"
+                    <a href="{{ url_for('instructor.ver_proyecto', id_proyecto=proyecto.id_proyecto) }}"
                         class="btn-secondary-action">Abrir</a>
                 </div>
             </article>
@@ -99,7 +99,7 @@
                             {% endif %}
                         </td>
                         <td data-label="Acción">
-                            <a href="{{ url_for('revisar_entrega', id_asignacion=entrega.id_asignacion) }}"
+                            <a href="{{ url_for('instructor.revisar_entrega', id_asignacion=entrega.id_asignacion) }}"
                                 class="btn-table-action">Revisar</a>
                         </td>
                     </tr>

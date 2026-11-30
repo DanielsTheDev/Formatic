@@ -32,17 +32,17 @@
 
         <!-- Menú principal de navegación -->
         <nav class="sidebar-nav" aria-label="Menú del instructor">
-            <a href="{{ url_for('panel') }}"
+            <a href="{{ url_for('instructor.panel') }}"
                 class="sidebar-link {% if pagina_activa == 'inicio' %}activo{% endif %}">Inicio</a>
-            <a href="{{ url_for('panel') }}#proyectos"
+            <a href="{{ url_for('instructor.panel') }}#proyectos"
                 class="sidebar-link {% if pagina_activa == 'proyectos' %}activo{% endif %}">Mis proyectos</a>
-            <a href="{{ url_for('panel') }}#entregas"
+            <a href="{{ url_for('instructor.panel') }}#entregas"
                 class="sidebar-link {% if pagina_activa == 'entregas' %}activo{% endif %}">Entregas por revisar</a>
         </nav>
 
         <!-- Acciones al final de la barra lateral -->
         <div class="sidebar-footer">
-            <a href="{{ url_for('logout') }}" class="sidebar-logout">Cerrar sesión</a>
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-logout">Cerrar sesión</a>
         </div>
     </aside>
 
