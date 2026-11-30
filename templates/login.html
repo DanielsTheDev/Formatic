@@ -58,8 +58,13 @@
 
             <!-- Alerta de validación del lado del cliente -->
             <div class="alert alert-error" id="loginAlert" role="alert" aria-live="assertive" hidden>
-                <i class="fa-solid fa-circle-exclamation"></i>
+                <span class="alert-icon" aria-hidden="true">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
                 <span id="loginAlertText">Verifica los datos ingresados e inténtalo de nuevo.</span>
+                <button type="button" class="alert-close" id="loginAlertClose" aria-label="Cerrar alerta">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
 
             <form id="loginForm" action="{{ url_for('login') }}" method="POST" novalidate>
@@ -102,6 +107,9 @@
                         </button>
                     </div>
                     <span class="error-msg" id="pwError" aria-live="polite"></span>
+                    <span class="error-msg" id="pwError" aria-live="polite"></span>
+                    <span class="error-msg error-servidor" id="serverError" role="alert">{% if error %}{{ error }}{%
+                        endif %}</span>
                 </div>
 
                 <!-- Enlace de recuperación de contraseña -->
@@ -109,13 +117,7 @@
                     <a href="#" class="link-verde">¿Olvidaste tu contraseña?</a>
                 </div>
 
-                <!-- Mensaje de error devuelto por el servidor (Flask) -->
-                {% if error %}
-                <div class="server-error" role="alert" aria-live="assertive">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span>{{ error }}</span>
-                </div>
-                {% endif %}
+
 
                 <!-- Botón de envío -->
                 <button type="submit" class="btn-primary">Iniciar sesión</button>
@@ -159,7 +161,7 @@
             </div>
         </div>
     </footer>
-<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
 </body>
 
 </html>

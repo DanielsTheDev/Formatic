@@ -11,6 +11,7 @@
 
   const loginAlert = document.getElementById("loginAlert");
   const loginAlertText = document.getElementById("loginAlertText");
+  const loginAlertClose = document.getElementById("loginAlertClose");
 
   if (togglePwBtn && passwordInput) {
     togglePwBtn.addEventListener("click", function () {
@@ -54,15 +55,18 @@
     });
   }
 
-    let alertTimer;
+  let alertTimer;
+  let alertStartTime = 0;
+  let alertRemaining = 5000;
 
   function ocultarAlerta() {
-    if (!loginAlert) return;
+    if (!loginAlert || loginAlert.hidden) return;
+    clearTimeout(alertTimer);
     loginAlert.classList.add("saliendo");
     alertTimer = setTimeout(function () {
       loginAlert.hidden = true;
       loginAlert.classList.remove("saliendo");
-    }, 300);
+    }, 260);
   }
 
   function mostrarAlerta(texto) {
@@ -73,7 +77,34 @@
     loginAlert.hidden = true;
     void loginAlert.offsetWidth; // fuerza al navegador a reiniciar las animaciones
     loginAlert.hidden = false;
-    alertTimer = setTimeout(ocultarAlerta, 5000);
+    alertRemaining = 5000;
+    alertStartTime = Date.now();
+    alertTimer = setTimeout(ocultarAlerta, alertRemaining);
+  }
+
+  if (loginAlertClose) {
+    loginAlertClose.addEventListener("click", ocultarAlerta);
+  }
+
+  if (loginAlert) {
+    loginAlert.addEventListener("mouseenter", function () {
+      if (loginAlert.hidden || loginAlert.classList.contains("saliendo")) return;
+      clearTimeout(alertTimer);
+      alertRemaining -= Date.now() - alertStartTime;
+    });
+
+    loginAlert.addEventListener("mouseleave", function () {
+      if (loginAlert.hidden || loginAlert.classList.contains("saliendo")) return;
+      alertStartTime = Date.now();
+      alertTimer = setTimeout(ocultarAlerta, Math.max(alertRemaining, 300));
+    });
+  }
+
+  const serverError = document.getElementById("serverError");
+  if (form && serverError) {
+    form.addEventListener("input", function () {
+      serverError.textContent = "";
+    });
   }
 
   if (form) {
@@ -81,13 +112,16 @@
       let isValid = true;
 
       if (loginAlert && loginAlertText) {
+        clearTimeout(alertTimer);
         loginAlert.hidden = true;
+        loginAlert.classList.remove("saliendo");
         loginAlertText.textContent = "";
       }
 
-      if (rolError) rolError.textContent = "";
-      if (docError) docError.textContent = "";
-      if (pwError) pwError.textContent = "";
+        if (rolError) rolError.textContent = "";
+        if (docError) docError.textContent = "";
+        if (pwError) pwError.textContent = "";
+        if (serverError) serverError.textContent = "";
 
       [rolSelect, documentoInput, passwordInput].forEach(function (el) {
         if (el) el.removeAttribute("aria-invalid");

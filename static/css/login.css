@@ -502,76 +502,130 @@ input:focus-visible {
     }
 }
 
-/* Alerta flotante (tarjeta) */
+/* ===== Alerta flotante estilo FormaTIC (inferior centrada) ===== */
 #loginAlert {
     position: fixed;
-    top: 20px;
-    right: 20px;
+    bottom: 28px;
+    left: 50%;
     z-index: 1000;
-    max-width: 340px;
-    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: max-content;
+    max-width: min(450px, calc(100vw - 32px));
+    padding: 0.85rem 0.9rem 1.05rem 0.9rem;
     background: #ffffff;
-    color: #7f1d1d;
-    border-left: 5px solid #dc2626;
-    border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-    font-size: 0.95rem;
+    color: var(--f-azul);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    box-shadow:
+        0 18px 36px -10px rgba(13, 59, 102, 0.18),
+        0 4px 12px rgba(0, 0, 0, 0.06);
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.4;
+    overflow: hidden;
+    transform: translateX(-50%);
+    animation: alertaEntrada 0.42s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
 }
 
-/* Necesario: sin esto, display ignora el atributo hidden y la alerta nunca se oculta */
+/* Necesario: sin esto, display: flex ignora el atributo hidden */
 #loginAlert[hidden] {
     display: none;
 }
 
-/* En celular, ocupa el ancho disponible */
-@media (max-width: 480px) {
-    #loginAlert {
-        left: 16px;
-        right: 16px;
-        max-width: none;
-    }
+#loginAlert .alert-icon {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    color: var(--error);
+    font-size: 0.95rem;
+    animation: alertaIconoPop 0.48s cubic-bezier(0.22, 1.25, 0.36, 1) 0.08s both;
 }
 
-/* Animación suave al aparecer */
-@keyframes alertaEntrada {
-    from {
-        opacity: 0;
-        transform: translateY(-12px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+#loginAlertText {
+    flex: 1;
+    color: var(--f-azul);
 }
 
-#loginAlert {
-    animation: alertaEntrada 0.3s ease-out;
+#loginAlert .alert-close {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--texto);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
-/* Respeta a quien tiene desactivadas las animaciones en su sistema */
-@media (prefers-reduced-motion: reduce) {
-    #loginAlert {
-        animation: none;
-    }
+#loginAlert .alert-close:hover {
+    background: #f1f5f9;
+    color: var(--f-azul);
 }
 
-/* Barra de tiempo que se va vaciando */
-#loginAlert {
-    overflow: hidden;
-    /* recorta la barra a las esquinas redondeadas */
+#loginAlert .alert-close:active {
+    transform: scale(0.92);
 }
 
+#loginAlert .alert-close:focus-visible {
+    outline: 2px solid var(--f-azul);
+    outline-offset: 2px;
+}
+
+/* Barra de progreso inferior */
 #loginAlert::after {
     content: "";
     position: absolute;
     left: 0;
     bottom: 0;
     width: 100%;
-    height: 4px;
-    background: #dc2626;
+    height: 3px;
+    background: var(--error);
     transform-origin: left;
     animation: alertaBarra 5s linear forwards;
+}
+
+/* Pausa la barra si el usuario pasa el cursor para leer con calma */
+#loginAlert:hover::after {
+    animation-play-state: paused;
+}
+
+/* Animación de entrada con rebote sutil desde abajo */
+@keyframes alertaEntrada {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 22px) scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+/* Micro-animación del ícono al aparecer */
+@keyframes alertaIconoPop {
+    0% {
+        transform: scale(0.7) rotate(-10deg);
+    }
+
+    65% {
+        transform: scale(1.08) rotate(3deg);
+    }
+
+    100% {
+        transform: scale(1) rotate(0deg);
+    }
 }
 
 @keyframes alertaBarra {
@@ -584,31 +638,48 @@ input:focus-visible {
     }
 }
 
-/* Sin animaciones, no mostramos la barra */
+/* Animación suave al salir */
+@keyframes alertaSalida {
+    from {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(-50%, 14px) scale(0.96);
+    }
+}
+
+#loginAlert.saliendo {
+    animation: alertaSalida 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* En celular, ocupa el ancho disponible manteniendo centrado */
+@media (max-width: 480px) {
+    #loginAlert {
+        bottom: 16px;
+        width: calc(100vw - 32px);
+    }
+}
+
+/* Respeta a quien tiene desactivadas las animaciones en su sistema */
 @media (prefers-reduced-motion: reduce) {
+
+    #loginAlert,
+    #loginAlert .alert-icon,
+    #loginAlert.saliendo {
+        animation: none;
+    }
+
     #loginAlert::after {
         display: none;
     }
 }
 
-/* Animación suave al salir */
-@keyframes alertaSalida {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-}
-
-#loginAlert.saliendo {
-  animation: alertaSalida 0.3s ease-in forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #loginAlert.saliendo {
-    animation: none;
-  }
+/* Centrar los mensajes de error de los campos */
+/* Solo el mensaje de documento o contraseña incorrectos va centrado */
+.error-servidor {
+    display: block;
+    text-align: center;
 }
