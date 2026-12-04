@@ -3,13 +3,13 @@
 Responsabilidades del SRS:
 - Panel principal del instructor
 - RF05: Creación de proyectos formativos (modal en /panel)
-- RF06: Asignación de aprendices (al crear y desde el detalle del proyecto)
-- RF07: Creación de actividades
+- RF06: Asignación y retiro de aprendices (integrantes)
+- RF07: Creación de fases y actividades con criterios de evaluación
 - RF09, RF10, RF11: Evaluación, retroalimentación y solicitud de versiones
 - RF13: Gestión de estados de proyectos
 """
 
-from datetime import date
+from datetime import date, datetime
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
@@ -28,6 +28,20 @@ def _instructor_actual():
         "nombre": session.get("nombre", ""),
         "apellido": session.get("apellido", ""),
     }
+
+
+def _obtener_proyecto_del_instructor(cursor, id_proyecto, id_instructor):
+    """Devuelve el proyecto si pertenece al instructor autenticado; si no, None."""
+    cursor.execute(
+        "SELECT p.id_proyecto, p.nombre_proyecto, p.descripcion, p.estado, "
+        "p.objetivos, p.fecha_inicio, p.fecha_fin, p.id_metodologia, "
+        "m.nombre AS metodologia_nombre "
+        "FROM proyectos p "
+        "JOIN metodologias m ON p.id_metodologia = m.id_metodologia "
+        "WHERE p.id_proyecto = %s AND p.id_instructor = %s",
+        (id_proyecto, id_instructor),
+    )
+    return cursor.fetchone()
 
 
 def _cargar_datos_panel(id_instructor):
@@ -133,7 +147,6 @@ def crear_proyecto():
         "estado": request.form.get("estado", "activo").strip(),
         "id_metodologia": request.form.get("id_metodologia", "").strip(),
     }
-    # Lista de IDs de aprendices marcados (sin duplicados)
     seleccionados = list(dict.fromkeys(request.form.getlist("aprendices")))
 
     error = None
@@ -183,7 +196,6 @@ def crear_proyecto():
             pagina_activa="inicio",
         )
 
-    # Insertar proyecto y aprendices seleccionados en una sola transacción
     conexion = get_connection()
     cursor = conexion.cursor()
     try:
@@ -233,8 +245,347 @@ def crear_proyecto():
 @instructor_bp.route("/proyecto/<int:id_proyecto>")
 @rol_requerido("instructor")
 def ver_proyecto(id_proyecto):
-    """Ruta temporal para consultar el detalle de un proyecto por su ID."""
-    return f"pendiente: proyecto {id_proyecto}"
+    """Muestra el detalle del proyecto: estado, fases, actividades e integrantes."""
+    instructor = _instructor_actual()
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        proyecto = _obtener_proyecto_del_instructor(
+            cursor, id_proyecto, instructor["id"]
+        )
+        if not proyecto:
+            flash("No se encontró el proyecto solicitado.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        # 1. Fases del proyecto
+        cursor.execute(
+            "SELECT id_fase, nombre, descripcion, fecha_inicio, fecha_fin "
+            "FROM fases WHERE id_proyecto = %s "
+            "ORDER BY fecha_inicio, id_fase",
+            (id_proyecto,),
+        )
+        fases = cursor.fetchall()
+
+        # 2. Actividades de todas las fases del proyecto con conteo de entregas
+        cursor.execute(
+            "SELECT ac.id_actividad, ac.nombre, ac.descripcion, ac.fecha_limite, "
+            "ac.criterios_evaluacion, ac.id_fase, "
+            "COUNT(a.id_asignacion) AS total_asignaciones, "
+            "SUM(CASE WHEN a.estado IN ('entregada', 'en_revision', 'calificada') "
+            "    THEN 1 ELSE 0 END) AS total_entregadas "
+            "FROM actividades ac "
+            "JOIN fases f ON ac.id_fase = f.id_fase "
+            "LEFT JOIN asignaciones a ON a.id_actividad = ac.id_actividad "
+            "WHERE f.id_proyecto = %s "
+            "GROUP BY ac.id_actividad, ac.nombre, ac.descripcion, ac.fecha_limite, "
+            "ac.criterios_evaluacion, ac.id_fase "
+            "ORDER BY ac.fecha_limite, ac.id_actividad",
+            (id_proyecto,),
+        )
+        actividades = cursor.fetchall()
+
+        actividades_por_fase = {}
+        for act in actividades:
+            act["total_entregadas"] = int(act["total_entregadas"] or 0)
+            actividades_por_fase.setdefault(act["id_fase"], []).append(act)
+
+        for fase in fases:
+            fase["actividades"] = actividades_por_fase.get(fase["id_fase"], [])
+
+        # 3. Integrantes activos del proyecto
+        cursor.execute(
+            "SELECT i.id_integrante, i.fecha_asignacion, "
+            "ap.id_aprendiz, ap.n_documento, ap.nombre, ap.apellido, ap.correo "
+            "FROM integrantes i "
+            "JOIN aprendices ap ON i.id_aprendiz = ap.id_aprendiz "
+            "WHERE i.id_proyecto = %s AND i.estado = 'activo' "
+            "ORDER BY ap.nombre, ap.apellido",
+            (id_proyecto,),
+        )
+        integrantes = cursor.fetchall()
+
+        # 4. Aprendices activos que aún NO están activos en este proyecto
+        cursor.execute(
+            "SELECT ap.id_aprendiz, ap.n_documento, ap.nombre, ap.apellido "
+            "FROM aprendices ap "
+            "WHERE ap.estado = 'activo' "
+            "AND ap.id_aprendiz NOT IN ("
+            "    SELECT i.id_aprendiz FROM integrantes i "
+            "    WHERE i.id_proyecto = %s AND i.estado = 'activo'"
+            ") "
+            "ORDER BY ap.nombre, ap.apellido",
+            (id_proyecto,),
+        )
+        aprendices_disponibles = cursor.fetchall()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    return render_template(
+        "instructor/ver_proyecto.html",
+        instructor=instructor,
+        proyecto=proyecto,
+        fases=fases,
+        integrantes=integrantes,
+        aprendices_disponibles=aprendices_disponibles,
+        pagina_activa="proyectos",
+    )
+
+
+@instructor_bp.route("/proyecto/<int:id_proyecto>/estado", methods=["POST"])
+@rol_requerido("instructor")
+def cambiar_estado_proyecto(id_proyecto):
+    """Actualiza el estado del proyecto (activo, en_pausa, finalizado) (RF13)."""
+    nuevo_estado = request.form.get("estado", "").strip()
+    if nuevo_estado not in ESTADOS_PROYECTO:
+        flash("El estado seleccionado no es válido.", "error")
+        return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        proyecto = _obtener_proyecto_del_instructor(
+            cursor, id_proyecto, session["user_id"]
+        )
+        if not proyecto:
+            flash("No se encontró el proyecto solicitado.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        cursor.execute(
+            "UPDATE proyectos SET estado = %s WHERE id_proyecto = %s",
+            (nuevo_estado, id_proyecto),
+        )
+        conexion.commit()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    flash("Estado del proyecto actualizado.", "exito")
+    return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+
+@instructor_bp.route("/proyecto/<int:id_proyecto>/fase/crear", methods=["POST"])
+@rol_requerido("instructor")
+def crear_fase(id_proyecto):
+    """Crea una nueva fase dentro del proyecto formativo."""
+    nombre = request.form.get("nombre", "").strip()
+    descripcion = request.form.get("descripcion", "").strip()
+    fecha_inicio = request.form.get("fecha_inicio", "").strip()
+    fecha_fin = request.form.get("fecha_fin", "").strip()
+
+    if not all([nombre, descripcion, fecha_inicio, fecha_fin]):
+        flash("Completa todos los campos de la fase.", "error")
+        return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+    if len(nombre) > 140 or len(descripcion) > 300:
+        flash("El nombre o descripción de la fase supera el límite permitido.", "error")
+        return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+    try:
+        inicio = date.fromisoformat(fecha_inicio)
+        fin = date.fromisoformat(fecha_fin)
+        if fin < inicio:
+            flash("La fecha fin de la fase no puede ser anterior a la de inicio.", "error")
+            return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+    except ValueError:
+        flash("Las fechas de la fase no son válidas.", "error")
+        return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        proyecto = _obtener_proyecto_del_instructor(
+            cursor, id_proyecto, session["user_id"]
+        )
+        if not proyecto:
+            flash("No se encontró el proyecto solicitado.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        cursor.execute(
+            "INSERT INTO fases (nombre, descripcion, fecha_inicio, fecha_fin, id_proyecto) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            (nombre, descripcion, fecha_inicio, fecha_fin, id_proyecto),
+        )
+        conexion.commit()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    flash("Fase creada correctamente.", "exito")
+    return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+
+@instructor_bp.route("/proyecto/<int:id_proyecto>/actividad/crear", methods=["POST"])
+@rol_requerido("instructor")
+def crear_actividad(id_proyecto):
+    """Crea una actividad en una fase y la asigna a los integrantes activos (RF07)."""
+    id_fase = request.form.get("id_fase", "").strip()
+    nombre = request.form.get("nombre", "").strip()
+    descripcion = request.form.get("descripcion", "").strip()
+    criterios = request.form.get("criterios_evaluacion", "").strip()
+    fecha_limite_raw = request.form.get("fecha_limite", "").strip()
+
+    if not all([id_fase, nombre, descripcion, criterios, fecha_limite_raw]):
+        flash("Completa todos los campos de la actividad.", "error")
+        return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+    if len(nombre) > 200 or len(descripcion) > 255 or len(criterios) > 500:
+        flash("Alguno de los textos de la actividad supera el límite permitido.", "error")
+        return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+    try:
+        fecha_limite = datetime.fromisoformat(fecha_limite_raw).strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
+        id_fase_int = int(id_fase)
+    except ValueError:
+        flash("La fase o la fecha límite no tienen un formato válido.", "error")
+        return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        proyecto = _obtener_proyecto_del_instructor(
+            cursor, id_proyecto, session["user_id"]
+        )
+        if not proyecto:
+            flash("No se encontró el proyecto solicitado.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        # Verificar que la fase pertenezca realmente a este proyecto
+        cursor.execute(
+            "SELECT id_fase FROM fases WHERE id_fase = %s AND id_proyecto = %s",
+            (id_fase_int, id_proyecto),
+        )
+        if not cursor.fetchone():
+            flash("La fase seleccionada no pertenece a este proyecto.", "error")
+            return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+        cursor.execute(
+            "INSERT INTO actividades "
+            "(nombre, descripcion, fecha_limite, criterios_evaluacion, id_fase) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            (nombre, descripcion, fecha_limite, criterios, id_fase_int),
+        )
+        id_actividad = cursor.lastrowid
+
+        # Asignar automáticamente la actividad a cada integrante activo del proyecto
+        cursor.execute(
+            "INSERT IGNORE INTO asignaciones (id_actividad, id_integrante) "
+            "SELECT %s, id_integrante FROM integrantes "
+            "WHERE id_proyecto = %s AND estado = 'activo'",
+            (id_actividad, id_proyecto),
+        )
+        conexion.commit()
+    except Exception:
+        conexion.rollback()
+        raise
+    finally:
+        cursor.close()
+        conexion.close()
+
+    flash("Actividad creada y asignada a los integrantes activos.", "exito")
+    return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+
+@instructor_bp.route("/proyecto/<int:id_proyecto>/integrantes/agregar", methods=["POST"])
+@rol_requerido("instructor")
+def agregar_integrantes(id_proyecto):
+    """Agrega (o reactiva) aprendices en el proyecto y les asigna actividades (RF06)."""
+    seleccionados = list(dict.fromkeys(request.form.getlist("aprendices")))
+    if not seleccionados:
+        flash("Selecciona al menos un aprendiz para agregar.", "error")
+        return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        proyecto = _obtener_proyecto_del_instructor(
+            cursor, id_proyecto, session["user_id"]
+        )
+        if not proyecto:
+            flash("No se encontró el proyecto solicitado.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        agregados = 0
+        for id_ap_str in seleccionados:
+            if not id_ap_str.isdigit():
+                continue
+            id_aprendiz = int(id_ap_str)
+
+            cursor.execute(
+                "INSERT INTO integrantes (id_aprendiz, id_proyecto) VALUES (%s, %s) "
+                "ON DUPLICATE KEY UPDATE estado = 'activo', fecha_baja = NULL, "
+                "descripcion_baja = NULL",
+                (id_aprendiz, id_proyecto),
+            )
+            cursor.execute(
+                "SELECT id_integrante FROM integrantes "
+                "WHERE id_aprendiz = %s AND id_proyecto = %s",
+                (id_aprendiz, id_proyecto),
+            )
+            fila = cursor.fetchone()
+            if fila:
+                # Asignar al nuevo integrante las actividades ya existentes del proyecto
+                cursor.execute(
+                    "INSERT IGNORE INTO asignaciones (id_actividad, id_integrante) "
+                    "SELECT ac.id_actividad, %s "
+                    "FROM actividades ac "
+                    "JOIN fases f ON ac.id_fase = f.id_fase "
+                    "WHERE f.id_proyecto = %s",
+                    (fila["id_integrante"], id_proyecto),
+                )
+                agregados += 1
+
+        conexion.commit()
+    except Exception:
+        conexion.rollback()
+        raise
+    finally:
+        cursor.close()
+        conexion.close()
+
+    if agregados == 1:
+        flash("Se agregó 1 aprendiz al proyecto.", "exito")
+    elif agregados > 1:
+        flash(f"Se agregaron {agregados} aprendices al proyecto.", "exito")
+    else:
+        flash("No se pudo agregar ningún aprendiz válido.", "error")
+
+    return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
+
+
+@instructor_bp.route(
+    "/proyecto/<int:id_proyecto>/integrantes/<int:id_integrante>/retirar",
+    methods=["POST"],
+)
+@rol_requerido("instructor")
+def retirar_integrante(id_proyecto, id_integrante):
+    """Marca a un integrante como 'retirado' conservando su historial de entregas."""
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        proyecto = _obtener_proyecto_del_instructor(
+            cursor, id_proyecto, session["user_id"]
+        )
+        if not proyecto:
+            flash("No se encontró el proyecto solicitado.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        cursor.execute(
+            "UPDATE integrantes "
+            "SET estado = 'retirado', fecha_baja = NOW() "
+            "WHERE id_integrante = %s AND id_proyecto = %s",
+            (id_integrante, id_proyecto),
+        )
+        conexion.commit()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    flash("Aprendiz retirado del proyecto.", "exito")
+    return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
 
 
 @instructor_bp.route("/entrega/<int:id_asignacion>")

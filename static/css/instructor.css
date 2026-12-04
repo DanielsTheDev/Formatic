@@ -335,6 +335,255 @@ button:focus-visible {
     color: var(--badge-activo-text);
 }
 
+.flash-error {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.btn-instructor-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ===== Vista de detalle del proyecto ===== */
+.project-detail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 1rem;
+    border-radius: 4px;
+    border: 1px solid var(--borde);
+    background-color: var(--panel-surface);
+    color: var(--f-azul);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-volver:hover {
+    background-color: #f1f5f9;
+    border-color: var(--f-azul);
+}
+
+.estado-form {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.estado-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--f-azul);
+}
+
+.estado-select {
+    height: 38px;
+    padding: 0 0.75rem;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--text-primary, #0f172a);
+    background-color: var(--panel-surface);
+    border: 1px solid var(--borde);
+    border-radius: 4px;
+}
+
+.btn-compact-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 1rem;
+    border: none;
+    border-radius: 4px;
+    background-color: var(--f-azul);
+    color: var(--panel-surface);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-compact-secondary:hover {
+    background-color: var(--f-verde);
+}
+
+.project-summary-card {
+    background-color: var(--panel-surface);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.project-summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.project-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.detail-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--f-azul);
+    margin-bottom: 0.3rem;
+}
+
+.detail-text {
+    font-size: 0.92rem;
+    color: var(--panel-muted);
+    line-height: 1.55;
+}
+
+.project-summary-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.75rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--borde);
+    font-size: 0.86rem;
+    color: var(--text-primary, #0f172a);
+}
+
+.section-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+/* Fases y actividades */
+.phases-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.phase-card {
+    background-color: var(--panel-surface);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 1.35rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.phase-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.phase-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--f-azul);
+}
+
+.phase-desc {
+    font-size: 0.88rem;
+    color: var(--panel-muted);
+    margin-top: 0.2rem;
+}
+
+.phase-dates {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--panel-muted);
+    background-color: var(--bg-body, #f8fafc);
+    border: 1px solid var(--borde);
+    border-radius: 4px;
+    padding: 0.3rem 0.65rem;
+    white-space: nowrap;
+}
+
+.phase-table-wrap {
+    box-shadow: none;
+}
+
+.activity-name {
+    display: block;
+    color: var(--f-azul);
+    font-weight: 600;
+}
+
+.activity-desc {
+    font-size: 0.82rem;
+    color: var(--panel-muted);
+    margin-top: 0.15rem;
+}
+
+.phase-empty {
+    font-size: 0.88rem;
+    color: var(--panel-muted);
+    padding: 0.65rem 0.85rem;
+    background-color: var(--bg-body, #f8fafc);
+    border: 1px dashed var(--borde);
+    border-radius: 4px;
+}
+
+.btn-danger-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 0.85rem;
+    border-radius: 4px;
+    border: 1px solid #fecaca;
+    background-color: #ffffff;
+    color: #b91c1c;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-danger-outline:hover {
+    background-color: #fef2f2;
+    border-color: #dc2626;
+}
+
+.modal-card-sm {
+    max-width: 540px;
+}
+
+@media (max-width: 768px) {
+    .project-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* ===== Modal flotante (Crear proyecto y asignar aprendices) ===== */
 body.modal-abierto {
     overflow: hidden;

@@ -1,0 +1,356 @@
+{% extends "instructor/base.html" %}
+
+{% block titulo %}{{ proyecto.nombre_proyecto }} | FormaTIC{% endblock %}
+
+{% block contenido %}
+<main class="instructor-main">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, texto in mensajes %}
+            <div class="flash-banner flash-{{ categoria }}" role="status">
+                {{ texto }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Encabezado del proyecto y gestión de estado (RF13) -->
+    <section class="instructor-section" aria-labelledby="titulo-proyecto">
+        <div class="project-detail-top">
+            <a href="{{ url_for('instructor.panel') }}" class="btn-volver">← Volver al panel</a>
+
+            <form action="{{ url_for('instructor.cambiar_estado_proyecto', id_proyecto=proyecto.id_proyecto) }}"
+                method="POST" class="estado-form">
+                <label for="estadoProyecto" class="estado-label">Estado:</label>
+                <select id="estadoProyecto" name="estado" class="estado-select">
+                    <option value="activo" {% if proyecto.estado == 'activo' %}selected{% endif %}>Activo</option>
+                    <option value="en_pausa" {% if proyecto.estado == 'en_pausa' %}selected{% endif %}>En pausa</option>
+                    <option value="finalizado" {% if proyecto.estado == 'finalizado' %}selected{% endif %}>Finalizado</option>
+                </select>
+                <button type="submit" class="btn-compact-secondary">Actualizar</button>
+            </form>
+        </div>
+
+        <div class="project-summary-card">
+            <div class="project-summary-header">
+                <h1 id="titulo-proyecto" class="section-title">{{ proyecto.nombre_proyecto }}</h1>
+                {% if proyecto.estado == 'activo' %}
+                <span class="status-badge status-activo">Activo</span>
+                {% elif proyecto.estado == 'en_pausa' %}
+                <span class="status-badge status-pausa">En pausa</span>
+                {% elif proyecto.estado == 'finalizado' %}
+                <span class="status-badge status-finalizado">Finalizado</span>
+                {% else %}
+                <span class="status-badge status-neutro">{{ proyecto.estado }}</span>
+                {% endif %}
+            </div>
+
+            <div class="project-summary-grid">
+                <div>
+                    <h2 class="detail-label">Descripción</h2>
+                    <p class="detail-text">{{ proyecto.descripcion }}</p>
+                </div>
+                <div>
+                    <h2 class="detail-label">Objetivos</h2>
+                    <p class="detail-text">{{ proyecto.objetivos }}</p>
+                </div>
+            </div>
+
+            <div class="project-summary-meta">
+                <span><strong>Metodología:</strong> {{ proyecto.metodologia_nombre }}</span>
+                <span><strong>Inicio:</strong> {{ proyecto.fecha_inicio }}</span>
+                <span><strong>Fin:</strong> {{ proyecto.fecha_fin }}</span>
+                <span><strong>Integrantes activos:</strong> {{ integrantes|length }}</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de fases y actividades (RF07) -->
+    <section id="fases" class="instructor-section" aria-labelledby="titulo-fases">
+        <div class="section-header">
+            <div>
+                <h2 id="titulo-fases" class="section-title">Fases y actividades</h2>
+                <p class="section-subtitle">Organiza las etapas del proyecto y crea actividades evaluables.</p>
+            </div>
+            <div class="section-actions">
+                <button type="button" class="btn-cancelar" data-abrir-modal="modalNuevaFase">
+                    Nueva fase
+                </button>
+                <button type="button" class="btn-instructor-primary" data-abrir-modal="modalNuevaActividad"
+                    {% if not fases %}disabled title="Crea primero una fase"{% endif %}>
+                    Nueva actividad
+                </button>
+            </div>
+        </div>
+
+        {% if fases %}
+        <div class="phases-list">
+            {% for fase in fases %}
+            <article class="phase-card">
+                <div class="phase-header">
+                    <div>
+                        <h3 class="phase-title">{{ fase.nombre }}</h3>
+                        <p class="phase-desc">{{ fase.descripcion }}</p>
+                    </div>
+                    <span class="phase-dates">{{ fase.fecha_inicio }} → {{ fase.fecha_fin }}</span>
+                </div>
+
+                {% if fase.actividades %}
+                <div class="table-responsive phase-table-wrap">
+                    <table class="submissions-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Actividad</th>
+                                <th scope="col">Criterios de evaluación</th>
+                                <th scope="col">Fecha límite</th>
+                                <th scope="col">Entregas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for act in fase.actividades %}
+                            <tr>
+                                <td>
+                                    <strong class="activity-name">{{ act.nombre }}</strong>
+                                    <p class="activity-desc">{{ act.descripcion }}</p>
+                                </td>
+                                <td>{{ act.criterios_evaluacion }}</td>
+                                <td>{{ act.fecha_limite }}</td>
+                                <td>{{ act.total_entregadas }} / {{ act.total_asignaciones }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="phase-empty">Esta fase aún no tiene actividades registradas.</p>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-state-text">Este proyecto aún no tiene fases. Crea la primera fase para poder agregar actividades.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Sección de integrantes del proyecto (RF06) -->
+    <section id="integrantes" class="instructor-section" aria-labelledby="titulo-integrantes">
+        <div class="section-header">
+            <div>
+                <h2 id="titulo-integrantes" class="section-title">Integrantes del proyecto</h2>
+                <p class="section-subtitle">Aprendices activos que participan y reciben actividades en este proyecto.</p>
+            </div>
+            <button type="button" class="btn-instructor-primary" data-abrir-modal="modalAgregarAprendices">
+                Agregar aprendices
+            </button>
+        </div>
+
+        {% if integrantes %}
+        <div class="table-responsive">
+            <table class="submissions-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Aprendiz</th>
+                        <th scope="col">Documento</th>
+                        <th scope="col">Correo</th>
+                        <th scope="col">Fecha de asignación</th>
+                        <th scope="col">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for integrante in integrantes %}
+                    <tr>
+                        <td>{{ integrante.nombre }} {{ integrante.apellido }}</td>
+                        <td>{{ integrante.n_documento }}</td>
+                        <td>{{ integrante.correo }}</td>
+                        <td>{{ integrante.fecha_asignacion }}</td>
+                        <td>
+                            <form action="{{ url_for('instructor.retirar_integrante', id_proyecto=proyecto.id_proyecto, id_integrante=integrante.id_integrante) }}"
+                                method="POST"
+                                onsubmit="return confirm('¿Retirar a {{ integrante.nombre }} {{ integrante.apellido }} de este proyecto?');">
+                                <button type="submit" class="btn-danger-outline">Retirar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-state-text">Aún no hay aprendices asignados a este proyecto.</p>
+        </div>
+        {% endif %}
+    </section>
+</main>
+
+<!-- Modal 1: Nueva fase -->
+<div class="modal-backdrop" id="modalNuevaFase" role="dialog" aria-modal="true"
+    aria-labelledby="tituloModalFase" hidden>
+    <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+            <div>
+                <h2 id="tituloModalFase" class="modal-title">Nueva fase</h2>
+                <p class="modal-subtitle">Define una etapa dentro del cronograma del proyecto.</p>
+            </div>
+            <button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar ventana">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('instructor.crear_fase', id_proyecto=proyecto.id_proyecto) }}" method="POST"
+            class="modal-form">
+            <div class="modal-body">
+                <div class="form-field">
+                    <label for="fase_nombre">Nombre de la fase</label>
+                    <input type="text" id="fase_nombre" name="nombre" maxlength="140" required
+                        placeholder="Ej. Fase 1: Análisis y diseño">
+                </div>
+
+                <div class="form-field">
+                    <label for="fase_descripcion">Descripción</label>
+                    <textarea id="fase_descripcion" name="descripcion" rows="2" maxlength="300" required
+                        placeholder="Describe el objetivo principal de esta fase."></textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="fase_inicio">Fecha de inicio</label>
+                        <input type="date" id="fase_inicio" name="fecha_inicio" required
+                            value="{{ proyecto.fecha_inicio }}">
+                    </div>
+                    <div class="form-field">
+                        <label for="fase_fin">Fecha de finalización</label>
+                        <input type="date" id="fase_fin" name="fecha_fin" required
+                            value="{{ proyecto.fecha_fin }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" data-cerrar-modal>Cancelar</button>
+                <button type="submit" class="btn-instructor-primary">Guardar fase</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 2: Nueva actividad (RF07) -->
+<div class="modal-backdrop" id="modalNuevaActividad" role="dialog" aria-modal="true"
+    aria-labelledby="tituloModalActividad" hidden>
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 id="tituloModalActividad" class="modal-title">Nueva actividad</h2>
+                <p class="modal-subtitle">Se asignará automáticamente a los integrantes activos del proyecto.</p>
+            </div>
+            <button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar ventana">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('instructor.crear_actividad', id_proyecto=proyecto.id_proyecto) }}" method="POST"
+            class="modal-form">
+            <div class="modal-body">
+                <div class="form-field">
+                    <label for="act_fase">Fase</label>
+                    <select id="act_fase" name="id_fase" required>
+                        {% for fase in fases %}
+                        <option value="{{ fase.id_fase }}">{{ fase.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="act_nombre">Nombre de la actividad</label>
+                    <input type="text" id="act_nombre" name="nombre" maxlength="200" required
+                        placeholder="Ej. Entrega del diagrama entidad-relación">
+                </div>
+
+                <div class="form-field">
+                    <label for="act_descripcion">Descripción</label>
+                    <textarea id="act_descripcion" name="descripcion" rows="2" maxlength="255" required
+                        placeholder="Explica qué deben entregar los aprendices."></textarea>
+                </div>
+
+                <div class="form-field">
+                    <label for="act_criterios">Criterios de evaluación</label>
+                    <textarea id="act_criterios" name="criterios_evaluacion" rows="2" maxlength="500" required
+                        placeholder="Ej. Normalización correcta, relaciones claras y documento en PDF."></textarea>
+                </div>
+
+                <div class="form-field">
+                    <label for="act_fecha_limite">Fecha y hora límite</label>
+                    <input type="datetime-local" id="act_fecha_limite" name="fecha_limite" required>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" data-cerrar-modal>Cancelar</button>
+                <button type="submit" class="btn-instructor-primary">Crear actividad</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal 3: Agregar aprendices (RF06) -->
+<div class="modal-backdrop" id="modalAgregarAprendices" role="dialog" aria-modal="true"
+    aria-labelledby="tituloModalAprendices" hidden>
+    <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+            <div>
+                <h2 id="tituloModalAprendices" class="modal-title">Agregar aprendices</h2>
+                <p class="modal-subtitle">Selecciona los aprendices que deseas vincular a este proyecto.</p>
+            </div>
+            <button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar ventana">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('instructor.agregar_integrantes', id_proyecto=proyecto.id_proyecto) }}"
+            method="POST" class="modal-form">
+            <div class="modal-body">
+                {% if aprendices_disponibles %}
+                <div class="form-field">
+                    <div class="aprendices-header">
+                        <label for="buscarAprendizDetalle">Aprendices disponibles</label>
+                        <span class="aprendices-count" id="contadorAprendicesDetalle">0 seleccionados</span>
+                    </div>
+
+                    <input type="search" id="buscarAprendizDetalle"
+                        placeholder="Buscar aprendiz por nombre o documento...">
+
+                    <div class="aprendices-list" id="listaAprendicesDetalle">
+                        {% for aprendiz in aprendices_disponibles %}
+                        <label class="aprendiz-item"
+                            data-filtro="{{ (aprendiz.nombre ~ ' ' ~ aprendiz.apellido ~ ' ' ~ aprendiz.n_documento)|lower }}">
+                            <input type="checkbox" name="aprendices" value="{{ aprendiz.id_aprendiz }}">
+                            <span class="aprendiz-info">
+                                <span class="aprendiz-nombre">{{ aprendiz.nombre }} {{ aprendiz.apellido }}</span>
+                                <span class="aprendiz-doc">Doc. {{ aprendiz.n_documento }}</span>
+                            </span>
+                        </label>
+                        {% endfor %}
+                        <p class="aprendices-vacio" id="sinResultadosDetalle" hidden>
+                            No se encontraron aprendices con esa búsqueda.
+                        </p>
+                    </div>
+                </div>
+                {% else %}
+                <p class="aprendices-vacio">Todos los aprendices activos ya pertenecen a este proyecto.</p>
+                {% endif %}
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancelar" data-cerrar-modal>Cancelar</button>
+                {% if aprendices_disponibles %}
+                <button type="submit" class="btn-instructor-primary">Agregar seleccionados</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/proyecto.js') }}"></script>
+{% endblock %}
