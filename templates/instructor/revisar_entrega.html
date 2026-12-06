@@ -1,0 +1,249 @@
+{% extends "instructor/base.html" %}
+
+{% block titulo %}Revisar entrega | FormaTIC{% endblock %}
+
+{% block contenido %}
+<main class="instructor-main">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, texto in mensajes %}
+            <div class="flash-banner flash-{{ categoria }}" role="status">
+                {{ texto }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Barra superior de navegación -->
+    <section class="instructor-section" aria-labelledby="titulo-entrega">
+        <div class="project-detail-top">
+            <a href="{{ url_for('instructor.panel') }}" class="btn-volver">← Volver al panel</a>
+            <a href="{{ url_for('instructor.ver_proyecto', id_proyecto=entrega.id_proyecto) }}" class="btn-volver">
+                Ver proyecto
+            </a>
+        </div>
+
+        <!-- Resumen de la actividad y del aprendiz -->
+        <div class="project-summary-card">
+            <div class="project-summary-header">
+                <div>
+                    <h1 id="titulo-entrega" class="section-title">{{ entrega.actividad_nombre }}</h1>
+                    <p class="section-subtitle">
+                        {{ entrega.nombre_proyecto }} · {{ entrega.fase_nombre }}
+                    </p>
+                </div>
+
+                {% if entrega.estado == 'entregada' %}
+                <span class="entrega-badge entrega-entregada">Entregada</span>
+                {% elif entrega.estado == 'en_revision' %}
+                <span class="entrega-badge entrega-revision">En revisión</span>
+                {% elif entrega.estado == 'requiere_ajustes' %}
+                <span class="entrega-badge entrega-ajustes">Requiere ajustes</span>
+                {% elif entrega.estado == 'calificada' %}
+                <span class="entrega-badge status-activo">Calificada</span>
+                {% else %}
+                <span class="entrega-badge status-neutro">{{ entrega.estado }}</span>
+                {% endif %}
+            </div>
+
+            <div class="project-summary-grid">
+                <div>
+                    <h2 class="detail-label">Descripción de la actividad</h2>
+                    <p class="detail-text">{{ entrega.actividad_descripcion }}</p>
+                </div>
+                <div>
+                    <h2 class="detail-label">Criterios de evaluación</h2>
+                    <p class="detail-text">{{ entrega.criterios_evaluacion }}</p>
+                </div>
+            </div>
+
+            <div class="project-summary-meta">
+                <span><strong>Aprendiz:</strong> {{ entrega.aprendiz_nombre }} {{ entrega.aprendiz_apellido }}</span>
+                <span><strong>Documento:</strong> {{ entrega.n_documento }}</span>
+                <span><strong>Fecha límite:</strong> {{ entrega.fecha_limite }}</span>
+                {% if entrega.fecha_entrega_real %}
+                <span><strong>Último envío:</strong> {{ entrega.fecha_entrega_real }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Cuerpo en 2 columnas: versiones/evidencias a la izquierda, evaluación a la derecha -->
+    <section class="review-layout" aria-label="Revisión y evaluación de entrega">
+        <!-- Columna izquierda: historial de versiones -->
+        <div class="review-column">
+            <h2 class="review-section-title">Historial de versiones ({{ versiones|length }})</h2>
+
+            {% if versiones %}
+            <div class="versions-list">
+                {% for version in versiones %}
+                <article class="version-card">
+                    <div class="version-header">
+                        <h3 class="version-title">Versión {{ version.numero_version }}</h3>
+                        <span class="phase-dates">{{ version.fecha_envio }}</span>
+                    </div>
+
+                    {% if version.comentario %}
+                    <p class="version-comment">{{ version.comentario }}</p>
+                    {% endif %}
+
+                    <div class="evidence-block">
+                        <p class="detail-label">Evidencias adjuntas</p>
+                        {% if version.evidencias %}
+                        <ul class="evidence-list">
+                            {% for ev in version.evidencias %}
+                            <li class="evidence-item">
+                                <span class="evidence-type">{{ ev.tipo|capitalize }}</span>
+                                {% if ev.tipo == 'enlace' %}
+                                <a href="{{ ev.ruta_o_url }}" target="_blank" rel="noopener noreferrer"
+                                    class="evidence-link">
+                                    {{ ev.nombre_original or ev.ruta_o_url }}
+                                </a>
+                                {% else %}
+                                <span class="evidence-name">{{ ev.nombre_original or ev.ruta_o_url }}</span>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="detail-text">Sin evidencias registradas en esta versión.</p>
+                        {% endif %}
+                    </div>
+
+                    {% if version.retroalimentaciones %}
+                    <div class="feedback-history">
+                        <p class="detail-label">Retroalimentación enviada</p>
+                        {% for retro in version.retroalimentaciones %}
+                        <div class="feedback-item">
+                            <div class="feedback-meta">
+                                <strong>{{ retro.instructor_nombre }}</strong>
+                                <span>{{ retro.fecha }}</span>
+                            </div>
+                            <p class="feedback-text">{{ retro.comentario }}</p>
+                            {% if retro.solicita_nueva_version %}
+                            <span class="feedback-flag">Se solicitó nueva versión</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state-text">El aprendiz aún no ha subido ninguna versión para esta actividad.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Columna derecha: formularios de retroalimentación y calificación -->
+        <aside class="review-sidebar">
+            <!-- Tarjeta 1: Retroalimentación (RF10, RF11) -->
+            <div class="review-action-card">
+                <h2 class="review-card-title">Enviar retroalimentación</h2>
+                <p class="review-card-sub">Agrega observaciones sobre una versión o solicita ajustes.</p>
+
+                {% if versiones %}
+                <form action="{{ url_for('instructor.retroalimentar_entrega', id_asignacion=entrega.id_asignacion) }}"
+                    method="POST" class="review-form">
+                    <div class="form-field">
+                        <label for="id_version">Versión revisada</label>
+                        <select id="id_version" name="id_version" required>
+                            {% for version in versiones %}
+                            <option value="{{ version.id_version }}">
+                                Versión {{ version.numero_version }} ({{ version.fecha_envio }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="comentario_retro">Observaciones y recomendaciones</label>
+                        <textarea id="comentario_retro" name="comentario" rows="3" maxlength="500" required
+                            placeholder="Escribe tus comentarios constructivos sobre esta entrega..."></textarea>
+                    </div>
+
+                    <label class="checkbox-inline">
+                        <input type="checkbox" name="solicita_nueva_version" value="1">
+                        <span>Solicitar nueva versión (marca la entrega como "Requiere ajustes")</span>
+                    </label>
+
+                    <button type="submit" class="btn-compact-secondary btn-full">
+                        Enviar retroalimentación
+                    </button>
+                </form>
+                {% else %}
+                <p class="detail-text">Disponible cuando el aprendiz suba al menos una versión.</p>
+                {% endif %}
+            </div>
+
+            <!-- Tarjeta 2: Calificación (RF09) -->
+            <div class="review-action-card">
+                <h2 class="review-card-title">Calificar entrega</h2>
+                <p class="review-card-sub">Escala de 0.00 a 5.00. El concepto se calcula automáticamente.</p>
+
+                {% if calificacion %}
+                <div class="current-grade-box">
+                    <span class="current-grade-num">{{ "%.2f"|format(calificacion.calificacion) }}</span>
+                    <div>
+                        <strong class="current-grade-label">{{ calificacion.estado|capitalize }}</strong>
+                        <p class="current-grade-date">Calificada el {{ calificacion.fecha }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <form action="{{ url_for('instructor.calificar_entrega', id_asignacion=entrega.id_asignacion) }}"
+                    method="POST" class="review-form">
+                    <div class="form-field">
+                        <div class="aprendices-header">
+                            <label for="calificacion">Nota (0.00 - 5.00)</label>
+                            <span class="grade-preview" id="conceptoPreview"></span>
+                        </div>
+                        <input type="number" id="calificacion" name="calificacion" min="0" max="5" step="0.01"
+                            required placeholder="Ej. 4.60"
+                            value="{{ '%.2f'|format(calificacion.calificacion) if calificacion else '' }}">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="observacion_final">Observación final (opcional)</label>
+                        <textarea id="observacion_final" name="observacion_final" rows="2" maxlength="255"
+                            placeholder="Resumen de la evaluación final...">{{ calificacion.observacion_final if calificacion and calificacion.observacion_final else '' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn-instructor-primary btn-full">
+                        {% if calificacion %}Actualizar calificación{% else %}Guardar calificación{% endif %}
+                    </button>
+                </form>
+            </div>
+        </aside>
+    </section>
+</main>
+
+<script>
+(function () {
+    const inputNota = document.getElementById("calificacion");
+    const preview = document.getElementById("conceptoPreview");
+
+    function calcularConcepto(valor) {
+        const n = parseFloat(valor);
+        if (isNaN(n) || n < 0 || n > 5) return "";
+        if (n >= 4.6) return "Sobresaliente";
+        if (n >= 4.0) return "Excelente";
+        if (n >= 3.5) return "Bueno";
+        if (n >= 3.0) return "Aceptable";
+        return "Insuficiente";
+    }
+
+    function actualizarPreview() {
+        if (!inputNota || !preview) return;
+        preview.textContent = calcularConcepto(inputNota.value);
+    }
+
+    if (inputNota) {
+        inputNota.addEventListener("input", actualizarPreview);
+        actualizarPreview();
+    }
+})();
+</script>
+{% endblock %}

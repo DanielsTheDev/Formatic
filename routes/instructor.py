@@ -10,6 +10,7 @@ Responsabilidades del SRS:
 """
 
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
@@ -588,8 +589,300 @@ def retirar_integrante(id_proyecto, id_integrante):
     return redirect(url_for("instructor.ver_proyecto", id_proyecto=id_proyecto))
 
 
+def _calcular_concepto_nota(nota):
+    """Calcula el concepto según la escala 0.00 - 5.00 (sobresaliente es el máximo)."""
+    if nota >= Decimal("4.60"):
+        return "sobresaliente"
+    if nota >= Decimal("4.00"):
+        return "excelente"
+    if nota >= Decimal("3.50"):
+        return "bueno"
+    if nota >= Decimal("3.00"):
+        return "aceptable"
+    return "insuficiente"
+
+
+def _obtener_asignacion_del_instructor(cursor, id_asignacion, id_instructor):
+    """Devuelve el detalle de la asignación si pertenece a un proyecto del instructor."""
+    cursor.execute(
+        "SELECT a.id_asignacion, a.estado, a.fecha_entrega_real, "
+        "ap.id_aprendiz, ap.nombre AS aprendiz_nombre, ap.apellido AS aprendiz_apellido, "
+        "ap.n_documento, ap.correo, "
+        "ac.id_actividad, ac.nombre AS actividad_nombre, "
+        "ac.descripcion AS actividad_descripcion, ac.criterios_evaluacion, "
+        "ac.fecha_limite, f.nombre AS fase_nombre, "
+        "p.id_proyecto, p.nombre_proyecto "
+        "FROM asignaciones a "
+        "JOIN integrantes i ON a.id_integrante = i.id_integrante "
+        "JOIN aprendices ap ON i.id_aprendiz = ap.id_aprendiz "
+        "JOIN actividades ac ON a.id_actividad = ac.id_actividad "
+        "JOIN fases f ON ac.id_fase = f.id_fase "
+        "JOIN proyectos p ON f.id_proyecto = p.id_proyecto "
+        "WHERE a.id_asignacion = %s AND p.id_instructor = %s",
+        (id_asignacion, id_instructor),
+    )
+    return cursor.fetchone()
+
+
 @instructor_bp.route("/entrega/<int:id_asignacion>")
 @rol_requerido("instructor")
 def revisar_entrega(id_asignacion):
-    """Ruta temporal para revisar y calificar una entrega por ID de asignación."""
-    return f"pendiente: entrega {id_asignacion}"
+    """Muestra versiones, evidencias, retroalimentación y calificación de una entrega."""
+    instructor = _instructor_actual()
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        entrega = _obtener_asignacion_del_instructor(
+            cursor, id_asignacion, instructor["id"]
+        )
+        if not entrega:
+            flash("No se encontró la entrega solicitada.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        # Al abrir una entrega recién enviada, marcarla automáticamente como 'en_revision'
+        if entrega["estado"] == "entregada":
+            cursor.execute(
+                "UPDATE asignaciones SET estado = 'en_revision' "
+                "WHERE id_asignacion = %s",
+                (id_asignacion,),
+            )
+            conexion.commit()
+            entrega["estado"] = "en_revision"
+
+        # 1. Versiones enviadas (más reciente primero)
+        cursor.execute(
+            "SELECT id_version, numero_version, comentario, fecha_envio "
+            "FROM versiones WHERE id_asignacion = %s "
+            "ORDER BY numero_version DESC",
+            (id_asignacion,),
+        )
+        versiones = cursor.fetchall()
+
+        # 2. Evidencias y retroalimentaciones asociadas a esas versiones
+        if versiones:
+            ids_version = [v["id_version"] for v in versiones]
+            placeholders = ", ".join(["%s"] * len(ids_version))
+
+            cursor.execute(
+                f"SELECT id_evidencia, tipo, ruta_o_url, nombre_original, id_version "
+                f"FROM evidencias WHERE id_version IN ({placeholders}) "
+                f"ORDER BY id_evidencia",
+                tuple(ids_version),
+            )
+            evidencias_por_version = {}
+            for ev in cursor.fetchall():
+                evidencias_por_version.setdefault(ev["id_version"], []).append(ev)
+
+            cursor.execute(
+                f"SELECT r.id_retroalimentacion, r.comentario, "
+                f"r.solicita_nueva_version, r.fecha, r.id_version, "
+                f"CONCAT(ins.nombre, ' ', ins.apellido) AS instructor_nombre "
+                f"FROM retroalimentaciones r "
+                f"JOIN instructores ins ON r.id_instructor = ins.id_instructor "
+                f"WHERE r.id_version IN ({placeholders}) "
+                f"ORDER BY r.fecha DESC, r.id_retroalimentacion DESC",
+                tuple(ids_version),
+            )
+            retros_por_version = {}
+            for ret in cursor.fetchall():
+                retros_por_version.setdefault(ret["id_version"], []).append(ret)
+
+            for version in versiones:
+                version["evidencias"] = evidencias_por_version.get(
+                    version["id_version"], []
+                )
+                version["retroalimentaciones"] = retros_por_version.get(
+                    version["id_version"], []
+                )
+
+        # 3. Calificación actual (si ya fue calificada)
+        cursor.execute(
+            "SELECT id_calificacion, calificacion, estado, observacion_final, fecha "
+            "FROM calificaciones WHERE id_asignacion = %s",
+            (id_asignacion,),
+        )
+        calificacion = cursor.fetchone()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    return render_template(
+        "instructor/revisar_entrega.html",
+        instructor=instructor,
+        entrega=entrega,
+        versiones=versiones,
+        calificacion=calificacion,
+        pagina_activa="entregas",
+    )
+
+
+@instructor_bp.route(
+    "/entrega/<int:id_asignacion>/retroalimentar", methods=["POST"]
+)
+@rol_requerido("instructor")
+def retroalimentar_entrega(id_asignacion):
+    """Guarda retroalimentación sobre una versión y opcionalmente pide ajustes (RF10, RF11)."""
+    id_version = request.form.get("id_version", "").strip()
+    comentario = request.form.get("comentario", "").strip()
+    solicita_nueva = 1 if request.form.get("solicita_nueva_version") == "1" else 0
+
+    if not id_version.isdigit() or not comentario:
+        flash("Selecciona una versión y escribe un comentario de retroalimentación.", "error")
+        return redirect(
+            url_for("instructor.revisar_entrega", id_asignacion=id_asignacion)
+        )
+
+    if len(comentario) > 500:
+        flash("El comentario no puede superar 500 caracteres.", "error")
+        return redirect(
+            url_for("instructor.revisar_entrega", id_asignacion=id_asignacion)
+        )
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        entrega = _obtener_asignacion_del_instructor(
+            cursor, id_asignacion, session["user_id"]
+        )
+        if not entrega:
+            flash("No se encontró la entrega solicitada.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        # Verificar que la versión pertenezca a esta asignación
+        cursor.execute(
+            "SELECT id_version, numero_version FROM versiones "
+            "WHERE id_version = %s AND id_asignacion = %s",
+            (int(id_version), id_asignacion),
+        )
+        version = cursor.fetchone()
+        if not version:
+            flash("La versión seleccionada no corresponde a esta entrega.", "error")
+            return redirect(
+                url_for("instructor.revisar_entrega", id_asignacion=id_asignacion)
+            )
+
+        cursor.execute(
+            "INSERT INTO retroalimentaciones "
+            "(comentario, solicita_nueva_version, id_version, id_instructor) "
+            "VALUES (%s, %s, %s, %s)",
+            (comentario, solicita_nueva, version["id_version"], session["user_id"]),
+        )
+
+        if solicita_nueva:
+            cursor.execute(
+                "UPDATE asignaciones SET estado = 'requiere_ajustes' "
+                "WHERE id_asignacion = %s",
+                (id_asignacion,),
+            )
+            mensaje_notif = (
+                f"Se solicitaron ajustes en '{entrega['actividad_nombre']}' "
+                f"(v{version['numero_version']}). Revisa la retroalimentación."
+            )[:300]
+        else:
+            mensaje_notif = (
+                f"Tu instructor dejó una retroalimentación en "
+                f"'{entrega['actividad_nombre']}' (v{version['numero_version']})."
+            )[:300]
+
+        cursor.execute(
+            "INSERT INTO notificaciones (tipo, mensaje, id_aprendiz) "
+            "VALUES ('retroalimentacion', %s, %s)",
+            (mensaje_notif, entrega["id_aprendiz"]),
+        )
+        conexion.commit()
+    except Exception:
+        conexion.rollback()
+        raise
+    finally:
+        cursor.close()
+        conexion.close()
+
+    if solicita_nueva:
+        flash("Retroalimentación enviada y se solicitó nueva versión al aprendiz.", "exito")
+    else:
+        flash("Retroalimentación enviada correctamente.", "exito")
+
+    return redirect(
+        url_for("instructor.revisar_entrega", id_asignacion=id_asignacion)
+    )
+
+
+@instructor_bp.route("/entrega/<int:id_asignacion>/calificar", methods=["POST"])
+@rol_requerido("instructor")
+def calificar_entrega(id_asignacion):
+    """Registra o actualiza la calificación numérica y concepto automático (RF09)."""
+    nota_raw = request.form.get("calificacion", "").strip().replace(",", ".")
+    observacion = request.form.get("observacion_final", "").strip()
+
+    if len(observacion) > 255:
+        flash("La observación final no puede superar 255 caracteres.", "error")
+        return redirect(
+            url_for("instructor.revisar_entrega", id_asignacion=id_asignacion)
+        )
+
+    try:
+        nota = Decimal(nota_raw).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if nota < Decimal("0.00") or nota > Decimal("5.00"):
+            raise InvalidOperation
+    except InvalidOperation:
+        flash("Ingresa una calificación válida entre 0.00 y 5.00.", "error")
+        return redirect(
+            url_for("instructor.revisar_entrega", id_asignacion=id_asignacion)
+        )
+
+    concepto = _calcular_concepto_nota(nota)
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        entrega = _obtener_asignacion_del_instructor(
+            cursor, id_asignacion, session["user_id"]
+        )
+        if not entrega:
+            flash("No se encontró la entrega solicitada.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        cursor.execute(
+            "INSERT INTO calificaciones "
+            "(calificacion, estado, observacion_final, id_asignacion, id_instructor) "
+            "VALUES (%s, %s, %s, %s, %s) "
+            "ON DUPLICATE KEY UPDATE "
+            "calificacion = VALUES(calificacion), "
+            "estado = VALUES(estado), "
+            "observacion_final = VALUES(observacion_final), "
+            "fecha = NOW(), "
+            "id_instructor = VALUES(id_instructor)",
+            (nota, concepto, observacion or None, id_asignacion, session["user_id"]),
+        )
+
+        cursor.execute(
+            "UPDATE asignaciones SET estado = 'calificada' "
+            "WHERE id_asignacion = %s",
+            (id_asignacion,),
+        )
+
+        mensaje_notif = (
+            f"Tu entrega de '{entrega['actividad_nombre']}' fue calificada "
+            f"con {nota:.2f} ({concepto.capitalize()})."
+        )[:300]
+        cursor.execute(
+            "INSERT INTO notificaciones (tipo, mensaje, id_aprendiz) "
+            "VALUES ('calificacion', %s, %s)",
+            (mensaje_notif, entrega["id_aprendiz"]),
+        )
+        conexion.commit()
+    except Exception:
+        conexion.rollback()
+        raise
+    finally:
+        cursor.close()
+        conexion.close()
+
+    flash(
+        f"Calificación guardada: {nota:.2f} ({concepto.capitalize()}).",
+        "exito",
+    )
+    return redirect(
+        url_for("instructor.revisar_entrega", id_asignacion=id_asignacion)
+    )
