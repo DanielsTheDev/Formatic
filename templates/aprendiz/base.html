@@ -33,14 +33,14 @@
         <nav class="sidebar-nav" aria-label="Menú del aprendiz">
             <a href="{{ url_for('aprendiz.panel') }}"
                 class="sidebar-link sidebar-link-notif {% if pagina_activa == 'inicio' %}activo{% endif %}">
-                <span>Inicio y cronograma</span>
+                <span>Inicio</span>
                 {% if no_leidas %}
                 <span class="sidebar-count" title="Notificaciones sin leer">{{ no_leidas }}</span>
                 {% endif %}
             </a>
-            <a href="{{ url_for('aprendiz.panel') }}#mis-proyectos"
+            <a href="{{ url_for('aprendiz.mi_proyecto') }}"
                 class="sidebar-link {% if pagina_activa == 'proyectos' %}activo{% endif %}">
-                Mis proyectos
+                Mi proyecto
             </a>
             <a href="{{ url_for('aprendiz.calificaciones') }}"
                 class="sidebar-link {% if pagina_activa == 'calificaciones' %}activo{% endif %}">

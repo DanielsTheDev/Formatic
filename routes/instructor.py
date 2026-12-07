@@ -89,11 +89,15 @@ def _cargar_datos_panel(id_instructor):
         )
         metodologias = cursor.fetchall()
 
-        # 4. Aprendices activos disponibles para asignar al proyecto
+        # 4. Aprendices activos sin proyecto activo asignado (máx. 1 proyecto por aprendiz)
         cursor.execute(
-            "SELECT id_aprendiz, n_documento, nombre, apellido "
-            "FROM aprendices WHERE estado = 'activo' "
-            "ORDER BY nombre, apellido"
+            "SELECT ap.id_aprendiz, ap.n_documento, ap.nombre, ap.apellido "
+            "FROM aprendices ap "
+            "WHERE ap.estado = 'activo' "
+            "AND ap.id_aprendiz NOT IN ("
+            "    SELECT id_aprendiz FROM integrantes WHERE estado = 'activo'"
+            ") "
+            "ORDER BY ap.nombre, ap.apellido"
         )
         aprendices = cursor.fetchall()
     finally:
@@ -306,17 +310,15 @@ def ver_proyecto(id_proyecto):
         )
         integrantes = cursor.fetchall()
 
-        # 4. Aprendices activos que aún NO están activos en este proyecto
+        # 4. Aprendices activos sin ningún proyecto activo asignado
         cursor.execute(
             "SELECT ap.id_aprendiz, ap.n_documento, ap.nombre, ap.apellido "
             "FROM aprendices ap "
             "WHERE ap.estado = 'activo' "
             "AND ap.id_aprendiz NOT IN ("
-            "    SELECT i.id_aprendiz FROM integrantes i "
-            "    WHERE i.id_proyecto = %s AND i.estado = 'activo'"
+            "    SELECT id_aprendiz FROM integrantes WHERE estado = 'activo'"
             ") "
-            "ORDER BY ap.nombre, ap.apellido",
-            (id_proyecto,),
+            "ORDER BY ap.nombre, ap.apellido"
         )
         aprendices_disponibles = cursor.fetchall()
     finally:
@@ -510,10 +512,21 @@ def agregar_integrantes(id_proyecto):
             return redirect(url_for("instructor.panel"))
 
         agregados = 0
+        omitidos = 0
         for id_ap_str in seleccionados:
             if not id_ap_str.isdigit():
                 continue
             id_aprendiz = int(id_ap_str)
+
+            # Validar regla: un aprendiz solo puede estar activo en un proyecto
+            cursor.execute(
+                "SELECT 1 FROM integrantes "
+                "WHERE id_aprendiz = %s AND estado = 'activo' LIMIT 1",
+                (id_aprendiz,),
+            )
+            if cursor.fetchone():
+                omitidos += 1
+                continue
 
             cursor.execute(
                 "INSERT INTO integrantes (id_aprendiz, id_proyecto) VALUES (%s, %s) "
@@ -551,6 +564,8 @@ def agregar_integrantes(id_proyecto):
         flash("Se agregó 1 aprendiz al proyecto.", "exito")
     elif agregados > 1:
         flash(f"Se agregaron {agregados} aprendices al proyecto.", "exito")
+    elif omitidos:
+        flash("Los aprendices seleccionados ya pertenecen a otro proyecto activo.", "error")
     else:
         flash("No se pudo agregar ningún aprendiz válido.", "error")
 

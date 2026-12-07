@@ -144,8 +144,7 @@
         <aside class="review-sidebar">
             <!-- Tarjeta 1: Retroalimentación (RF10, RF11) -->
             <div class="review-action-card">
-                <h2 class="review-card-title">Enviar retroalimentación</h2>
-                <p class="review-card-sub">Agrega observaciones sobre una versión o solicita ajustes.</p>
+                <h2 class="review-card-title">Retroalimentación</h2>
 
                 {% if versiones %}
                 <form action="{{ url_for('instructor.retroalimentar_entrega', id_asignacion=entrega.id_asignacion) }}"
@@ -169,7 +168,7 @@
 
                     <label class="checkbox-inline">
                         <input type="checkbox" name="solicita_nueva_version" value="1">
-                        <span>Solicitar nueva versión (marca la entrega como "Requiere ajustes")</span>
+                        <span>Solicitar nueva versión</span>
                     </label>
 
                     <button type="submit" class="btn-compact-secondary btn-full">
@@ -183,8 +182,7 @@
 
             <!-- Tarjeta 2: Calificación (RF09) -->
             <div class="review-action-card">
-                <h2 class="review-card-title">Calificar entrega</h2>
-                <p class="review-card-sub">Escala de 0.00 a 5.00. El concepto se calcula automáticamente.</p>
+                <h2 class="review-card-title">Calificar</h2>
 
                 {% if calificacion %}
                 <div class="current-grade-box">

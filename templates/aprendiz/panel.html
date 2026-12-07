@@ -1,6 +1,6 @@
 {% extends "aprendiz/base.html" %}
 
-{% block titulo %}Panel del Aprendiz | FormaTIC{% endblock %}
+{% block titulo %}Inicio | FormaTIC{% endblock %}
 
 {% block contenido %}
 <main class="instructor-main">
@@ -14,39 +14,46 @@
         {% endif %}
     {% endwith %}
 
-    <!-- Encabezado y métricas rápidas -->
-    <section class="instructor-section" aria-labelledby="titulo-panel-aprendiz">
-        <div class="section-header">
-            <div>
-                <h1 id="titulo-panel-aprendiz" class="section-title">Hola, {{ aprendiz.nombre }}</h1>
-                <p class="section-subtitle">Consulta tus entregas próximas, tus proyectos formativos y tus calificaciones.</p>
+    <!-- Cabecera compacta del único proyecto activo del aprendiz -->
+    {% if proyecto %}
+    {% set porcentaje = ((proyecto.completadas / proyecto.total_actividades) * 100)|round|int if proyecto.total_actividades else 0 %}
+    <section class="my-project-banner" aria-labelledby="titulo-mi-proyecto">
+        <div class="my-project-info">
+            <div class="my-project-head">
+                <h1 id="titulo-mi-proyecto" class="section-title">{{ proyecto.nombre_proyecto }}</h1>
+                {% if proyecto.estado == 'activo' %}
+                <span class="status-badge status-activo">Activo</span>
+                {% elif proyecto.estado == 'en_pausa' %}
+                <span class="status-badge status-pausa">En pausa</span>
+                {% elif proyecto.estado == 'finalizado' %}
+                <span class="status-badge status-finalizado">Finalizado</span>
+                {% endif %}
             </div>
-            <a href="{{ url_for('aprendiz.calificaciones') }}" class="btn-volver">Ver boletín de notas</a>
+            <div class="my-project-meta">
+                <span>Instructor: <strong>{{ proyecto.instructor_nombre }}</strong></span>
+                <span>{{ proyecto.fecha_inicio }} → {{ proyecto.fecha_fin }}</span>
+                <span>Avance: <strong>{{ proyecto.completadas }}/{{ proyecto.total_actividades }}</strong> ({{ porcentaje }}%)</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" style="width: {{ porcentaje }}%;"></div>
+            </div>
         </div>
 
-        <div class="kpi-grid">
-            <div class="kpi-card">
-                <span class="kpi-label">Proyectos activos</span>
-                <span class="kpi-value">{{ proyectos|length }}</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Actividades pendientes</span>
-                <span class="kpi-value">{{ cronograma|length }}</span>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-label">Actividades calificadas</span>
-                <span class="kpi-value kpi-value-verde">{{ total_calificadas }}</span>
-            </div>
-        </div>
+        <a href="{{ url_for('aprendiz.ver_proyecto', id_proyecto=proyecto.id_proyecto) }}"
+            class="btn-instructor-primary">Ver proyecto</a>
     </section>
+    {% else %}
+    <div class="empty-state">
+        <p class="empty-state-text">Aún no tienes un proyecto formativo asignado.</p>
+    </div>
+    {% endif %}
 
-    <!-- Bloque principal: Cronograma de urgencia (estilo Integra) + Notificaciones -->
+    <!-- Cronograma de urgencia (estilo Integra) + Notificaciones -->
     <section class="aprendiz-top-grid" aria-label="Cronograma y notificaciones">
-        <!-- Cronograma vertical desplazable -->
         <div class="schedule-panel">
             <div class="panel-card-header">
-                <h2 class="panel-card-title">Cronograma de actividades pendientes</h2>
-                <div class="schedule-legend" aria-label="Leyenda de urgencia">
+                <h2 class="panel-card-title">Cronograma</h2>
+                <div class="schedule-legend" aria-label="Urgencia">
                     <span class="legend-item"><span class="legend-bar legend-urgente"></span>Urgente</span>
                     <span class="legend-item"><span class="legend-bar legend-pronto"></span>1-3 días</span>
                     <span class="legend-item"><span class="legend-bar legend-tiempo"></span>A tiempo</span>
@@ -60,21 +67,20 @@
                     class="schedule-item schedule-{{ item.urgencia_nivel }}">
                     <div class="schedule-info">
                         <span class="schedule-activity">{{ item.actividad_nombre }}</span>
-                        <span class="schedule-project">{{ item.nombre_proyecto }} · {{ item.fase_nombre }}</span>
+                        <span class="schedule-project">{{ item.fase_nombre }}</span>
                     </div>
                     <div class="schedule-meta">
                         <span class="urgency-tag urgency-{{ item.urgencia_nivel }}">{{ item.urgencia_texto }}</span>
-                        <span class="schedule-date">Límite: {{ item.fecha_limite }}</span>
+                        <span class="schedule-date">{{ item.fecha_limite }}</span>
                     </div>
                 </a>
                 {% endfor %}
             </div>
             {% else %}
-            <p class="panel-empty-inner">No tienes actividades pendientes por entregar en este momento.</p>
+            <p class="panel-empty-inner">Sin entregas pendientes.</p>
             {% endif %}
         </div>
 
-        <!-- Notificaciones (RF21) -->
         <aside class="notif-panel" aria-labelledby="titulo-notificaciones">
             <div class="panel-card-header">
                 <h2 id="titulo-notificaciones" class="panel-card-title">Notificaciones</h2>
@@ -95,61 +101,9 @@
                 {% endfor %}
             </ul>
             {% else %}
-            <p class="panel-empty-inner">Aún no tienes notificaciones registradas.</p>
+            <p class="panel-empty-inner">Sin notificaciones.</p>
             {% endif %}
         </aside>
-    </section>
-
-    <!-- Sección de proyectos asignados (RF14) -->
-    <section id="mis-proyectos" class="instructor-section" aria-labelledby="titulo-mis-proyectos">
-        <div class="section-header">
-            <div>
-                <h2 id="titulo-mis-proyectos" class="section-title">Mis proyectos formativos</h2>
-                <p class="section-subtitle">Abre un proyecto para ver sus fases, actividades y entregas.</p>
-            </div>
-        </div>
-
-        {% if proyectos %}
-        <div class="projects-grid">
-            {% for proyecto in proyectos %}
-            {% set porcentaje = ((proyecto.completadas / proyecto.total_actividades) * 100)|round|int if proyecto.total_actividades else 0 %}
-            <article class="project-card">
-                <div class="project-card-top">
-                    <h3 class="project-title">{{ proyecto.nombre_proyecto }}</h3>
-                    {% if proyecto.estado == 'activo' %}
-                    <span class="status-badge status-activo">Activo</span>
-                    {% elif proyecto.estado == 'en_pausa' %}
-                    <span class="status-badge status-pausa">En pausa</span>
-                    {% elif proyecto.estado == 'finalizado' %}
-                    <span class="status-badge status-finalizado">Finalizado</span>
-                    {% else %}
-                    <span class="status-badge status-neutro">{{ proyecto.estado }}</span>
-                    {% endif %}
-                </div>
-
-                <p class="project-description">{{ proyecto.descripcion }}</p>
-
-                <div class="project-meta">
-                    <p><strong>Instructor:</strong> {{ proyecto.instructor_nombre }}</p>
-                    <p><strong>Fechas:</strong> {{ proyecto.fecha_inicio }} → {{ proyecto.fecha_fin }}</p>
-                    <p><strong>Avance:</strong> {{ proyecto.completadas }} / {{ proyecto.total_actividades }} actividades ({{ porcentaje }}%)</p>
-                    <div class="progress-track" aria-hidden="true">
-                        <div class="progress-fill" style="width: {{ porcentaje }}%;"></div>
-                    </div>
-                </div>
-
-                <div class="project-card-footer">
-                    <a href="{{ url_for('aprendiz.ver_proyecto', id_proyecto=proyecto.id_proyecto) }}"
-                        class="btn-secondary-action">Abrir proyecto</a>
-                </div>
-            </article>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state">
-            <p class="empty-state-text">Todavía no has sido asignado a ningún proyecto formativo.</p>
-        </div>
-        {% endif %}
     </section>
 </main>
 {% endblock %}

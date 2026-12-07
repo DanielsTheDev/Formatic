@@ -68,10 +68,7 @@
     <!-- Sección de fases y actividades (RF07) -->
     <section id="fases" class="instructor-section" aria-labelledby="titulo-fases">
         <div class="section-header">
-            <div>
-                <h2 id="titulo-fases" class="section-title">Fases y actividades</h2>
-                <p class="section-subtitle">Organiza las etapas del proyecto y crea actividades evaluables.</p>
-            </div>
+            <h2 id="titulo-fases" class="section-title">Fases y actividades</h2>
             <div class="section-actions">
                 <button type="button" class="btn-cancelar" data-abrir-modal="modalNuevaFase">
                     Nueva fase
@@ -109,10 +106,7 @@
                         <tbody>
                             {% for act in fase.actividades %}
                             <tr>
-                                <td>
-                                    <strong class="activity-name">{{ act.nombre }}</strong>
-                                    <p class="activity-desc">{{ act.descripcion }}</p>
-                                </td>
+                                <td><strong class="activity-name">{{ act.nombre }}</strong></td>
                                 <td>{{ act.criterios_evaluacion }}</td>
                                 <td>{{ act.fecha_limite }}</td>
                                 <td>{{ act.total_entregadas }} / {{ act.total_asignaciones }}</td>
@@ -137,10 +131,7 @@
     <!-- Sección de integrantes del proyecto (RF06) -->
     <section id="integrantes" class="instructor-section" aria-labelledby="titulo-integrantes">
         <div class="section-header">
-            <div>
-                <h2 id="titulo-integrantes" class="section-title">Integrantes del proyecto</h2>
-                <p class="section-subtitle">Aprendices activos que participan y reciben actividades en este proyecto.</p>
-            </div>
+            <h2 id="titulo-integrantes" class="section-title">Integrantes</h2>
             <button type="button" class="btn-instructor-primary" data-abrir-modal="modalAgregarAprendices">
                 Agregar aprendices
             </button>
@@ -190,10 +181,7 @@
     aria-labelledby="tituloModalFase" hidden>
     <div class="modal-card modal-card-sm">
         <div class="modal-header">
-            <div>
-                <h2 id="tituloModalFase" class="modal-title">Nueva fase</h2>
-                <p class="modal-subtitle">Define una etapa dentro del cronograma del proyecto.</p>
-            </div>
+            <h2 id="tituloModalFase" class="modal-title">Nueva fase</h2>
             <button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar ventana">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
@@ -241,10 +229,7 @@
     aria-labelledby="tituloModalActividad" hidden>
     <div class="modal-card">
         <div class="modal-header">
-            <div>
-                <h2 id="tituloModalActividad" class="modal-title">Nueva actividad</h2>
-                <p class="modal-subtitle">Se asignará automáticamente a los integrantes activos del proyecto.</p>
-            </div>
+            <h2 id="tituloModalActividad" class="modal-title">Nueva actividad</h2>
             <button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar ventana">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
@@ -299,10 +284,7 @@
     aria-labelledby="tituloModalAprendices" hidden>
     <div class="modal-card modal-card-sm">
         <div class="modal-header">
-            <div>
-                <h2 id="tituloModalAprendices" class="modal-title">Agregar aprendices</h2>
-                <p class="modal-subtitle">Selecciona los aprendices que deseas vincular a este proyecto.</p>
-            </div>
+            <h2 id="tituloModalAprendices" class="modal-title">Agregar aprendices</h2>
             <button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar ventana">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>

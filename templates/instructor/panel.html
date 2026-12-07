@@ -18,10 +18,7 @@
     <!-- Sección de proyectos formativos -->
     <section id="proyectos" class="instructor-section" aria-labelledby="titulo-proyectos">
         <div class="section-header">
-            <div>
-                <h1 id="titulo-proyectos" class="section-title">Mis proyectos</h1>
-                <p class="section-subtitle">Gestiona tus proyectos formativos y revisa el avance de tus aprendices.</p>
-            </div>
+            <h1 id="titulo-proyectos" class="section-title">Mis proyectos</h1>
             <button type="button" id="btnAbrirCrearProyecto" class="btn-instructor-primary">
                 Crear proyecto
             </button>
@@ -49,8 +46,7 @@
                 <p class="project-description">{{ proyecto.descripcion }}</p>
 
                 <div class="project-meta">
-                    <p class="project-dates"><strong>Fecha inicio:</strong> {{ proyecto.fecha_inicio }}</p>
-                    <p class="project-dates"><strong>Fecha fin:</strong> {{ proyecto.fecha_fin }}</p>
+                    <p class="project-dates"><strong>Inicio:</strong> {{ proyecto.fecha_inicio }} · <strong>Fin:</strong> {{ proyecto.fecha_fin }}</p>
                     <p class="project-members">
                         <strong>Aprendices:</strong> {{ proyecto.total_integrantes }}
                     </p>
@@ -74,10 +70,7 @@
     <!-- Sección de entregas pendientes por revisar -->
     <section id="entregas" class="instructor-section" aria-labelledby="titulo-entregas">
         <div class="section-header">
-            <div>
-                <h2 id="titulo-entregas" class="section-title">Entregas por revisar</h2>
-                <p class="section-subtitle">Consulta las evidencias enviadas por los aprendices y califícalas.</p>
-            </div>
+            <h2 id="titulo-entregas" class="section-title">Entregas por revisar</h2>
         </div>
 
         {% if entregas %}
@@ -133,10 +126,7 @@
     aria-labelledby="tituloModalProyecto" {% if not abrir_modal %}hidden{% endif %}>
     <div class="modal-card">
         <div class="modal-header">
-            <div>
-                <h2 id="tituloModalProyecto" class="modal-title">Crear proyecto formativo</h2>
-                <p class="modal-subtitle">Configura el proyecto y asigna los aprendices participantes.</p>
-            </div>
+            <h2 id="tituloModalProyecto" class="modal-title">Crear proyecto</h2>
             <button type="button" class="modal-close" id="btnCerrarModal" aria-label="Cerrar ventana">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>

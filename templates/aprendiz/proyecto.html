@@ -55,13 +55,10 @@
         </div>
     </section>
 
-    <!-- Fases y actividades asignadas (RF15) -->
+    <!-- Fases y actividades (RF15) -->
     <section class="instructor-section" aria-labelledby="titulo-actividades-aprendiz">
         <div class="section-header">
-            <div>
-                <h2 id="titulo-actividades-aprendiz" class="section-title">Fases y actividades</h2>
-                <p class="section-subtitle">Selecciona una actividad para subir tus evidencias, ver comentarios o consultar tu nota.</p>
-            </div>
+            <h2 id="titulo-actividades-aprendiz" class="section-title">Fases y actividades</h2>
         </div>
 
         {% if fases %}
@@ -91,10 +88,7 @@
                         <tbody>
                             {% for act in fase.actividades %}
                             <tr>
-                                <td>
-                                    <strong class="activity-name">{{ act.nombre }}</strong>
-                                    <p class="activity-desc">{{ act.descripcion }}</p>
-                                </td>
+                                <td><strong class="activity-name">{{ act.nombre }}</strong></td>
                                 <td>{{ act.fecha_limite }}</td>
                                 <td>
                                     {% if act.estado_entrega == 'pendiente' %}

@@ -90,7 +90,7 @@ def _extension_permitida(nombre_archivo):
 @aprendiz_bp.route("/panel")
 @rol_requerido("aprendiz")
 def panel():
-    """Panel principal del aprendiz: cronograma de urgencia, notificaciones y proyectos."""
+    """Panel principal del aprendiz: su proyecto activo, cronograma y notificaciones."""
     aprendiz = _aprendiz_actual()
     id_aprendiz = aprendiz["id"]
 
@@ -99,31 +99,10 @@ def panel():
     try:
         no_leidas = _contar_notificaciones_no_leidas(cursor, id_aprendiz)
 
-        # 1. Cronograma vertical de actividades pendientes ordenadas por fecha límite
+        # 1. Único proyecto activo del aprendiz con su resumen de avance
         cursor.execute(
-            "SELECT a.id_asignacion, a.estado, ac.nombre AS actividad_nombre, "
-            "ac.fecha_limite, f.nombre AS fase_nombre, "
-            "p.id_proyecto, p.nombre_proyecto "
-            "FROM asignaciones a "
-            "JOIN integrantes i ON a.id_integrante = i.id_integrante "
-            "JOIN actividades ac ON a.id_actividad = ac.id_actividad "
-            "JOIN fases f ON ac.id_fase = f.id_fase "
-            "JOIN proyectos p ON f.id_proyecto = p.id_proyecto "
-            "WHERE i.id_aprendiz = %s AND i.estado = 'activo' "
-            "AND a.estado IN ('pendiente', 'requiere_ajustes') "
-            "ORDER BY ac.fecha_limite ASC",
-            (id_aprendiz,),
-        )
-        cronograma = cursor.fetchall()
-        for item in cronograma:
-            nivel, etiqueta = _calcular_urgencia(item["fecha_limite"], item["estado"])
-            item["urgencia_nivel"] = nivel
-            item["urgencia_texto"] = etiqueta
-
-        # 2. Proyectos asignados al aprendiz con resumen de avance
-        cursor.execute(
-            "SELECT p.id_proyecto, p.nombre_proyecto, p.descripcion, p.estado, "
-            "p.fecha_inicio, p.fecha_fin, "
+            "SELECT p.id_proyecto, p.nombre_proyecto, p.estado, "
+            "p.fecha_inicio, p.fecha_fin, i.id_integrante, "
             "CONCAT(ins.nombre, ' ', ins.apellido) AS instructor_nombre, "
             "COUNT(a.id_asignacion) AS total_actividades, "
             "SUM(CASE WHEN a.estado IN ('entregada', 'en_revision', 'calificada') "
@@ -133,33 +112,43 @@ def panel():
             "JOIN instructores ins ON p.id_instructor = ins.id_instructor "
             "LEFT JOIN asignaciones a ON a.id_integrante = i.id_integrante "
             "WHERE i.id_aprendiz = %s AND i.estado = 'activo' "
-            "GROUP BY p.id_proyecto, p.nombre_proyecto, p.descripcion, p.estado, "
-            "p.fecha_inicio, p.fecha_fin, ins.nombre, ins.apellido "
-            "ORDER BY p.id_proyecto DESC",
+            "GROUP BY p.id_proyecto, p.nombre_proyecto, p.estado, "
+            "p.fecha_inicio, p.fecha_fin, i.id_integrante, ins.nombre, ins.apellido "
+            "ORDER BY i.fecha_asignacion DESC LIMIT 1",
             (id_aprendiz,),
         )
-        proyectos = cursor.fetchall()
-        for p in proyectos:
-            p["completadas"] = int(p["completadas"] or 0)
+        proyecto = cursor.fetchone()
+        if proyecto:
+            proyecto["completadas"] = int(proyecto["completadas"] or 0)
+
+        # 2. Cronograma vertical de actividades pendientes de su proyecto activo
+        cronograma = []
+        if proyecto:
+            cursor.execute(
+                "SELECT a.id_asignacion, a.estado, ac.nombre AS actividad_nombre, "
+                "ac.fecha_limite, f.nombre AS fase_nombre "
+                "FROM asignaciones a "
+                "JOIN actividades ac ON a.id_actividad = ac.id_actividad "
+                "JOIN fases f ON ac.id_fase = f.id_fase "
+                "WHERE a.id_integrante = %s "
+                "AND a.estado IN ('pendiente', 'requiere_ajustes') "
+                "ORDER BY ac.fecha_limite ASC",
+                (proyecto["id_integrante"],),
+            )
+            cronograma = cursor.fetchall()
+            for item in cronograma:
+                nivel, etiqueta = _calcular_urgencia(item["fecha_limite"], item["estado"])
+                item["urgencia_nivel"] = nivel
+                item["urgencia_texto"] = etiqueta
 
         # 3. Notificaciones recientes del aprendiz
         cursor.execute(
             "SELECT id_notificacion, tipo, mensaje, leida, fecha "
             "FROM notificaciones WHERE id_aprendiz = %s "
-            "ORDER BY fecha DESC, id_notificacion DESC LIMIT 10",
+            "ORDER BY fecha DESC, id_notificacion DESC LIMIT 8",
             (id_aprendiz,),
         )
         notificaciones = cursor.fetchall()
-
-        # 4. Conteo rápido de calificaciones recibidas
-        cursor.execute(
-            "SELECT COUNT(*) AS total FROM calificaciones c "
-            "JOIN asignaciones a ON c.id_asignacion = a.id_asignacion "
-            "JOIN integrantes i ON a.id_integrante = i.id_integrante "
-            "WHERE i.id_aprendiz = %s",
-            (id_aprendiz,),
-        )
-        total_calificadas = int(cursor.fetchone()["total"])
     finally:
         cursor.close()
         conexion.close()
@@ -168,12 +157,36 @@ def panel():
         "aprendiz/panel.html",
         aprendiz=aprendiz,
         no_leidas=no_leidas,
+        proyecto=proyecto,
         cronograma=cronograma,
-        proyectos=proyectos,
         notificaciones=notificaciones,
-        total_calificadas=total_calificadas,
         pagina_activa="inicio",
     )
+
+
+@aprendiz_bp.route("/mi-proyecto")
+@rol_requerido("aprendiz")
+def mi_proyecto():
+    """Redirige directamente al único proyecto activo del aprendiz."""
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT id_proyecto FROM integrantes "
+            "WHERE id_aprendiz = %s AND estado = 'activo' "
+            "ORDER BY fecha_asignacion DESC LIMIT 1",
+            (session["user_id"],),
+        )
+        fila = cursor.fetchone()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    if not fila:
+        flash("Aún no tienes un proyecto asignado.", "error")
+        return redirect(url_for("aprendiz.panel"))
+
+    return redirect(url_for("aprendiz.ver_proyecto", id_proyecto=fila["id_proyecto"]))
 
 
 @aprendiz_bp.route("/notificaciones/leer", methods=["POST"])

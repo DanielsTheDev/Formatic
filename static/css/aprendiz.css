@@ -23,6 +23,47 @@
     line-height: 1;
 }
 
+/* Tarjeta compacta del único proyecto del aprendiz */
+.my-project-banner {
+    background-color: var(--panel-surface);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 1.35rem 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.my-project-info {
+    flex: 1;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.my-project-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.my-project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    font-size: 0.86rem;
+    color: var(--panel-muted);
+}
+
+.my-project-meta strong {
+    color: var(--text-primary, #0f172a);
+}
+
 /* Resumen rápido superior (3 métricas limpias) */
 .kpi-grid {
     display: grid;
