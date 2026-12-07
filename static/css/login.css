@@ -623,6 +623,46 @@ input:focus-visible {
 }
 
 @media (max-width: 520px) {
+    .topbar {
+        padding: 0.7rem 1rem;
+    }
+
+    .logo-img {
+        height: 36px;
+    }
+
+    .logo-text {
+        font-size: 1.3rem;
+        transform: translateY(3px);
+    }
+
+    .topbar-link {
+        font-size: 0.82rem;
+    }
+
+    .login-container {
+        padding: 1.5rem 4% 2rem;
+        gap: 1.5rem;
+    }
+
+    .login-title {
+        font-size: 1.55rem;
+    }
+
+    .login-description {
+        font-size: 0.92rem;
+        margin-bottom: 1rem;
+    }
+
+    .login-features {
+        display: none;
+    }
+
+    .login-card,
+    .registro-card {
+        padding: 1.5rem 1.2rem;
+    }
+
     .form-grid-2 {
         grid-template-columns: 1fr;
         gap: 0;

@@ -398,12 +398,52 @@
         grid-template-columns: 1fr;
     }
 
+    .my-project-banner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1.1rem;
+        gap: 1rem;
+    }
+
+    .my-project-info {
+        min-width: 0;
+    }
+
+    .my-project-banner .btn-instructor-primary {
+        width: 100%;
+    }
+
+    .my-project-meta {
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .panel-card-header {
+        padding: 0.95rem 1.05rem;
+    }
+
+    .schedule-scroll {
+        padding: 0.85rem;
+    }
+
     .schedule-item {
         flex-direction: column;
         align-items: flex-start;
+        gap: 0.55rem;
+        padding: 0.8rem 0.85rem;
     }
 
     .schedule-meta {
-        align-items: flex-start;
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    .promedio-box {
+        width: 100%;
+        justify-content: space-between;
     }
 }

@@ -17,12 +17,32 @@
 </head>
 
 <body class="instructor-layout">
-    <!-- Barra lateral fija en escritorio y horizontal en móviles -->
-    <aside class="sidebar" aria-label="Barra lateral del instructor">
-        <div class="sidebar-brand">
+    <!-- Barra superior visible solo en móvil (< 768px) -->
+    <header class="mobile-topbar no-print">
+        <a href="{{ url_for('instructor.panel') }}" class="mobile-brand">
             <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo de FormaTIC"
                 class="sidebar-logo-img">
             <span class="sidebar-logo-text">Forma<span class="sidebar-logo-highlight">TIC</span></span>
+        </a>
+        <button type="button" class="mobile-menu-btn" id="btnAbrirMenu" aria-label="Abrir menú"
+            aria-controls="sidebarMenu" aria-expanded="false">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+    </header>
+
+    <div class="sidebar-overlay no-print" id="sidebarOverlay" hidden></div>
+
+    <!-- Barra lateral fija en escritorio y deslizable en móvil -->
+    <aside class="sidebar" id="sidebarMenu" aria-label="Barra lateral del instructor">
+        <div class="sidebar-header-row">
+            <div class="sidebar-brand">
+                <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo de FormaTIC"
+                    class="sidebar-logo-img">
+                <span class="sidebar-logo-text">Forma<span class="sidebar-logo-highlight">TIC</span></span>
+            </div>
+            <button type="button" class="sidebar-close-btn" id="btnCerrarMenu" aria-label="Cerrar menú">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
         </div>
 
         <div class="sidebar-profile">
@@ -52,6 +72,8 @@
     <div class="sidebar-content">
         {% block contenido %}{% endblock %}
     </div>
+
+    <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
 </body>
 
 </html>

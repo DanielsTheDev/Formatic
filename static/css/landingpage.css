@@ -123,17 +123,63 @@
 }
 
 @media (max-width: 768px) {
+    .topbar {
+        padding: 0.7rem 1rem;
+    }
+
+    .logo-img {
+        height: 38px;
+    }
+
+    .logo-text {
+        font-size: 1.35rem;
+        transform: translateY(3px);
+    }
+
     .hero-container {
         flex-direction: column;
         text-align: center;
         padding: 2rem 5%;
+        min-height: auto;
+        gap: 2rem;
+    }
+
+    .hero-title {
+        font-size: 1.85rem;
+    }
+
+    .hero-description {
+        font-size: 0.98rem;
     }
 
     .hero-content {
         max-width: 100%;
     }
 
+    .hero-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
     .hero-image {
-        margin-top: 2rem;
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: 1.6rem;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .hero-actions .btn-primary,
+    .hero-actions .btn-secondary {
+        width: 100%;
+        text-align: center;
     }
 }
