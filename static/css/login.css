@@ -584,3 +584,47 @@ input:focus-visible {
     display: block;
     text-align: center;
 }
+
+/* ===== Registro de aprendiz y enlaces entre auth ===== */
+.registro-card {
+    max-width: 470px;
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.auth-switch {
+    margin-top: 1.2rem;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--texto);
+}
+
+.auth-flash {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem;
+    margin-bottom: 1.15rem;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.auth-flash-exito {
+    background-color: #dcfce7;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid var(--f-verde);
+    color: #166534;
+}
+
+@media (max-width: 520px) {
+    .form-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

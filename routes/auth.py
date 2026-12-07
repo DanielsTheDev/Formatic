@@ -7,8 +7,11 @@ Responsabilidades del SRS:
 - RF04: Cierre de sesión seguro
 """
 
+import re
+
 import bcrypt
-from flask import Blueprint, redirect, render_template, request, session, url_for
+import mysql.connector
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 from db import get_connection
 
@@ -107,7 +110,96 @@ def logout():
     return redirect(url_for("auth.login"))
 
 
-@auth_bp.route("/registro")
+EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MENSAJE_DUPLICADO = "El número de documento o el correo electrónico ya están registrados."
+
+
+@auth_bp.route("/registro", methods=["GET", "POST"])
 def registro():
-    """Ruta temporal para el registro de usuarios (RF01)."""
-    return "pendiente: registro de usuarios"
+    """Registra una nueva cuenta de aprendiz (RF01).
+
+    Solo permite crear aprendices (el rol queda fijo en 'aprendiz' en servidor,
+    ignorando cualquier campo 'rol' enviado en el formulario).
+    """
+    if request.method == "GET" and "user_id" in session:
+        return _redirigir_segun_rol(session.get("rol"))
+
+    if request.method == "POST":
+        # Rol fijo en servidor: ignoramos cualquier "rol" que llegue en el formulario
+        documento = request.form.get("documento", "").strip()
+        nombre = request.form.get("nombre", "").strip()
+        apellido = request.form.get("apellido", "").strip()
+        correo = request.form.get("correo", "").strip().lower()
+        password = request.form.get("password", "")
+        confirmar_password = request.form.get("confirmar_password", "")
+
+        datos = {
+            "documento": documento,
+            "nombre": nombre,
+            "apellido": apellido,
+            "correo": correo,
+        }
+
+        error = None
+        if not all([documento, nombre, apellido, correo, password, confirmar_password]):
+            error = "Todos los campos son obligatorios."
+        elif not re.fullmatch(r"\d{6,12}", documento):
+            error = "El número de documento debe tener entre 6 y 12 dígitos."
+        elif len(nombre) > 140 or len(apellido) > 140:
+            error = "El nombre y el apellido no pueden superar 140 caracteres."
+        elif len(correo) > 200 or not EMAIL_REGEX.match(correo):
+            error = "Ingresa un correo electrónico válido."
+        elif len(password) < 8 or len(password) > 72 or len(password.encode("utf-8")) > 72:
+            error = "La contraseña debe tener entre 8 y 72 caracteres."
+        elif password != confirmar_password:
+            error = "Las contraseñas no coinciden."
+
+        if error:
+            return render_template("registro.html", datos=datos, error=error)
+
+        conexion = get_connection()
+        cursor = conexion.cursor()
+        try:
+            # Verificar que el documento no exista en aprendices y que el correo
+            # no exista en aprendices, instructores ni administradores
+            cursor.execute(
+                "SELECT 1 FROM aprendices WHERE n_documento = %s "
+                "UNION "
+                "SELECT 1 FROM aprendices WHERE LOWER(correo) = %s "
+                "UNION "
+                "SELECT 1 FROM instructores WHERE LOWER(correo) = %s "
+                "UNION "
+                "SELECT 1 FROM administradores WHERE LOWER(correo) = %s "
+                "LIMIT 1",
+                (documento, correo, correo, correo),
+            )
+            if cursor.fetchone():
+                return render_template(
+                    "registro.html", datos=datos, error=MENSAJE_DUPLICADO
+                )
+
+            hash_contrasena = bcrypt.hashpw(
+                password.encode("utf-8"), bcrypt.gensalt()
+            ).decode("utf-8")
+
+            try:
+                cursor.execute(
+                    "INSERT INTO aprendices "
+                    "(n_documento, nombre, apellido, correo, contrasena) "
+                    "VALUES (%s, %s, %s, %s, %s)",
+                    (documento, nombre, apellido, correo, hash_contrasena),
+                )
+                conexion.commit()
+            except mysql.connector.IntegrityError:
+                conexion.rollback()
+                return render_template(
+                    "registro.html", datos=datos, error=MENSAJE_DUPLICADO
+                )
+        finally:
+            cursor.close()
+            conexion.close()
+
+        flash("Cuenta de aprendiz creada correctamente. Ya puedes iniciar sesión.", "exito")
+        return redirect(url_for("auth.login"))
+
+    return render_template("registro.html", datos={}, error=None)

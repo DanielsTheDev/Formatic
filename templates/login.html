@@ -57,6 +57,17 @@
             <h2 id="loginCardTitle">Iniciar sesión</h2>
             <p class="login-sub">Ingresa tus credenciales para continuar</p>
 
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                {% if mensajes %}
+                    {% for categoria, texto in mensajes %}
+                    <div class="auth-flash auth-flash-{{ categoria }}" role="status">
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                        <span>{{ texto }}</span>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
             <!-- Alerta de validación del lado del cliente -->
             <div class="alert alert-error" id="loginAlert" role="alert" aria-live="assertive" hidden>
                 <span class="alert-icon" aria-hidden="true">
@@ -123,6 +134,10 @@
                 <!-- Botón de envío -->
                 <button type="submit" class="btn-primary">Iniciar sesión</button>
             </form>
+
+            <p class="auth-switch">
+                ¿No tienes cuenta? <a href="{{ url_for('auth.registro') }}" class="link-verde">Regístrate</a>
+            </p>
         </section>
 
     </main>

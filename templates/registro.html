@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de aprendiz | FormaTIC</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/footer.css') }}">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo FormaTIC" class="logo-img">
+            <span class="logo-text">Forma<span class="logo-highlight">TIC</span></span>
+        </div>
+        <a href="{{ url_for('auth.login') }}" class="topbar-link">
+            <i class="fa-solid fa-arrow-left"></i> Iniciar sesión
+        </a>
+    </header>
+
+    <main class="login-container">
+        <section class="login-info" aria-labelledby="registroTitle">
+            <h1 id="registroTitle" class="login-title">
+                Únete a <span class="highlight-verde">Forma</span><span class="highlight-azul">TIC</span>
+            </h1>
+            <p class="login-description">
+                Crea tu cuenta de aprendiz para consultar tu proyecto formativo,
+                entregar evidencias y revisar tus calificaciones.
+            </p>
+        </section>
+
+        <section class="login-card registro-card" aria-labelledby="registroCardTitle">
+            <h2 id="registroCardTitle">Crear cuenta de aprendiz</h2>
+            <p class="login-sub">Completa tus datos para registrarte</p>
+
+            {% if error %}
+            <div class="server-error" role="alert">
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form action="{{ url_for('auth.registro') }}" method="POST">
+                <div class="form-group">
+                    <label for="reg_documento">Número de documento</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-id-card field-icon"></i>
+                        <input type="text" id="reg_documento" name="documento" inputmode="numeric"
+                            pattern="\d{6,12}" maxlength="12" placeholder="6 a 12 dígitos"
+                            value="{{ datos.get('documento', '') }}" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="reg_nombre">Nombre</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-user field-icon"></i>
+                            <input type="text" id="reg_nombre" name="nombre" maxlength="140"
+                                placeholder="Tu nombre" value="{{ datos.get('nombre', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reg_apellido">Apellido</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-user field-icon"></i>
+                            <input type="text" id="reg_apellido" name="apellido" maxlength="140"
+                                placeholder="Tu apellido" value="{{ datos.get('apellido', '') }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg_correo">Correo electrónico</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-envelope field-icon"></i>
+                        <input type="email" id="reg_correo" name="correo" maxlength="200"
+                            placeholder="correo@ejemplo.com" value="{{ datos.get('correo', '') }}" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg_password">Contraseña</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-lock field-icon"></i>
+                        <input type="password" id="reg_password" name="password" class="has-toggle"
+                            minlength="8" maxlength="72" placeholder="Mínimo 8 caracteres"
+                            autocomplete="new-password" required>
+                        <button type="button" class="toggle-pw" data-toggle-input="reg_password"
+                            aria-label="Mostrar contraseña">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg_confirmar">Confirmar contraseña</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-lock field-icon"></i>
+                        <input type="password" id="reg_confirmar" name="confirmar_password" class="has-toggle"
+                            minlength="8" maxlength="72" placeholder="Repite tu contraseña"
+                            autocomplete="new-password" required>
+                        <button type="button" class="toggle-pw" data-toggle-input="reg_confirmar"
+                            aria-label="Mostrar contraseña">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Crear cuenta</button>
+            </form>
+
+            <p class="auth-switch">
+                ¿Ya tienes cuenta? <a href="{{ url_for('auth.login') }}" class="link-verde">Inicia sesión</a>
+            </p>
+        </section>
+    </main>
+
+    {% include "partials/footer.html" %}
+    <script>
+        (function () {
+            const docInput = document.getElementById("reg_documento");
+            if (docInput) {
+                docInput.addEventListener("input", function () {
+                    this.value = this.value.replace(/\D+/g, "");
+                });
+            }
+
+            document.querySelectorAll("[data-toggle-input]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const target = document.getElementById(btn.getAttribute("data-toggle-input"));
+                    if (!target) return;
+                    const mostrar = target.type === "password";
+                    target.type = mostrar ? "text" : "password";
+                    const icon = btn.querySelector("i");
+                    if (icon) {
+                        icon.classList.toggle("fa-eye", !mostrar);
+                        icon.classList.toggle("fa-eye-slash", mostrar);
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
