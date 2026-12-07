@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <title>{% block titulo %}Aprendiz | FormaTIC{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/aprendiz.css') }}">
+</head>
+
+<body class="instructor-layout">
+    <!-- Barra lateral del aprendiz -->
+    <aside class="sidebar" aria-label="Barra lateral del aprendiz">
+        <div class="sidebar-brand">
+            <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo de FormaTIC"
+                class="sidebar-logo-img">
+            <span class="sidebar-logo-text">Forma<span class="sidebar-logo-highlight">TIC</span></span>
+        </div>
+
+        <div class="sidebar-profile">
+            <i class="fa-solid fa-user-graduate sidebar-profile-icon"></i>
+            <p class="sidebar-fullname">{{ aprendiz.nombre }} {{ aprendiz.apellido }}</p>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Menú del aprendiz">
+            <a href="{{ url_for('aprendiz.panel') }}"
+                class="sidebar-link sidebar-link-notif {% if pagina_activa == 'inicio' %}activo{% endif %}">
+                <span>Inicio y cronograma</span>
+                {% if no_leidas %}
+                <span class="sidebar-count" title="Notificaciones sin leer">{{ no_leidas }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('aprendiz.panel') }}#mis-proyectos"
+                class="sidebar-link {% if pagina_activa == 'proyectos' %}activo{% endif %}">
+                Mis proyectos
+            </a>
+            <a href="{{ url_for('aprendiz.calificaciones') }}"
+                class="sidebar-link {% if pagina_activa == 'calificaciones' %}activo{% endif %}">
+                Calificaciones
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-logout">Cerrar sesión</a>
+        </div>
+    </aside>
+
+    <div class="sidebar-content">
+        {% block contenido %}{% endblock %}
+    </div>
+</body>
+
+</html>

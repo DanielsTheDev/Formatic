@@ -1,0 +1,368 @@
+/* ===== Estilos propios del módulo del Aprendiz ===== */
+
+/* Contador pequeño de notificaciones en la barra lateral */
+.sidebar-link-notif {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.sidebar-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background-color: #dc2626;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Resumen rápido superior (3 métricas limpias) */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+}
+
+.kpi-card {
+    background-color: var(--panel-surface);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 1.15rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.kpi-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--panel-muted);
+}
+
+.kpi-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--f-azul);
+    line-height: 1.15;
+}
+
+.kpi-value-verde {
+    color: var(--f-verde);
+}
+
+/* Bloque superior en 2 columnas: Cronograma de urgencia + Notificaciones */
+.aprendiz-top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+/* ===== Cronograma vertical desplazable (inspirado en Integra) ===== */
+.schedule-panel,
+.notif-panel {
+    background-color: var(--panel-surface);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.panel-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1.1rem 1.35rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+.panel-card-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--f-azul);
+}
+
+.schedule-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--panel-muted);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.legend-bar {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+}
+
+.legend-urgente {
+    background-color: #dc2626;
+}
+
+.legend-pronto {
+    background-color: #d97706;
+}
+
+.legend-tiempo {
+    background-color: var(--f-verde);
+}
+
+.schedule-scroll {
+    max-height: 360px;
+    overflow-y: auto;
+    padding: 1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.schedule-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--borde);
+    border-left-width: 5px;
+    border-radius: 6px;
+    background-color: #ffffff;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.schedule-item:hover {
+    background-color: var(--bg-body, #f8fafc);
+    transform: translateY(-1px);
+}
+
+.schedule-urgente {
+    border-left-color: #dc2626;
+}
+
+.schedule-pronto {
+    border-left-color: #d97706;
+}
+
+.schedule-tiempo {
+    border-left-color: var(--f-verde);
+}
+
+.schedule-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.schedule-activity {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--f-azul);
+}
+
+.schedule-project {
+    font-size: 0.82rem;
+    color: var(--panel-muted);
+}
+
+.schedule-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.3rem;
+    flex-shrink: 0;
+}
+
+.urgency-tag {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.urgency-urgente {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.urgency-pronto {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.urgency-tiempo {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.schedule-date {
+    font-size: 0.76rem;
+    color: var(--panel-muted);
+    white-space: nowrap;
+}
+
+/* ===== Panel de notificaciones ===== */
+.btn-link-subtle {
+    border: none;
+    background: transparent;
+    color: var(--f-azul);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.btn-link-subtle:hover {
+    color: var(--f-verde);
+}
+
+.notif-list {
+    list-style: none;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.notif-item {
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--borde);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.notif-item:last-child {
+    border-bottom: none;
+}
+
+.notif-no-leida {
+    background-color: #f0fdf4;
+    border-left: 3px solid var(--f-verde);
+}
+
+.notif-msg {
+    font-size: 0.86rem;
+    color: var(--text-primary, #0f172a);
+    line-height: 1.45;
+}
+
+.notif-date {
+    font-size: 0.75rem;
+    color: var(--panel-muted);
+}
+
+.panel-empty-inner {
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--panel-muted);
+}
+
+/* Progreso en tarjetas de proyecto del aprendiz */
+.progress-track {
+    width: 100%;
+    height: 7px;
+    background-color: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 0.35rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--f-verde);
+}
+
+/* Boletín de calificaciones */
+.promedio-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background-color: var(--panel-surface);
+    font-size: 0.9rem;
+    color: var(--f-azul);
+}
+
+.promedio-box strong {
+    font-size: 1.15rem;
+    color: var(--f-verde);
+}
+
+.nota-valor {
+    font-weight: 700;
+    color: var(--f-azul);
+}
+
+.concepto-sobresaliente,
+.concepto-excelente {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.concepto-bueno {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.concepto-aceptable {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.concepto-insuficiente {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.form-hint {
+    font-size: 0.78rem;
+    color: var(--panel-muted);
+}
+
+@media (max-width: 960px) {
+    .aprendiz-top-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .schedule-meta {
+        align-items: flex-start;
+    }
+}

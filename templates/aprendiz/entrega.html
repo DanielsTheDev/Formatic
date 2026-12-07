@@ -1,0 +1,198 @@
+{% extends "aprendiz/base.html" %}
+
+{% block titulo %}{{ entrega.actividad_nombre }} | FormaTIC{% endblock %}
+
+{% block contenido %}
+<main class="instructor-main">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, texto in mensajes %}
+            <div class="flash-banner flash-{{ categoria }}" role="status">
+                {{ texto }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="instructor-section" aria-labelledby="titulo-entrega-aprendiz">
+        <div class="project-detail-top">
+            <a href="{{ url_for('aprendiz.ver_proyecto', id_proyecto=entrega.id_proyecto) }}" class="btn-volver">
+                ← Volver al proyecto
+            </a>
+            <a href="{{ url_for('aprendiz.panel') }}" class="btn-volver">Ir al cronograma</a>
+        </div>
+
+        <div class="project-summary-card">
+            <div class="project-summary-header">
+                <div>
+                    <h1 id="titulo-entrega-aprendiz" class="section-title">{{ entrega.actividad_nombre }}</h1>
+                    <p class="section-subtitle">{{ entrega.nombre_proyecto }} · {{ entrega.fase_nombre }}</p>
+                </div>
+
+                {% if entrega.estado == 'pendiente' %}
+                <span class="entrega-badge status-neutro">Pendiente</span>
+                {% elif entrega.estado == 'entregada' %}
+                <span class="entrega-badge entrega-entregada">Entregada</span>
+                {% elif entrega.estado == 'en_revision' %}
+                <span class="entrega-badge entrega-revision">En revisión</span>
+                {% elif entrega.estado == 'requiere_ajustes' %}
+                <span class="entrega-badge entrega-ajustes">Requiere ajustes</span>
+                {% elif entrega.estado == 'calificada' %}
+                <span class="entrega-badge status-activo">Calificada</span>
+                {% endif %}
+            </div>
+
+            <div class="project-summary-grid">
+                <div>
+                    <h2 class="detail-label">Descripción de la actividad</h2>
+                    <p class="detail-text">{{ entrega.actividad_descripcion }}</p>
+                </div>
+                <div>
+                    <h2 class="detail-label">Criterios de evaluación</h2>
+                    <p class="detail-text">{{ entrega.criterios_evaluacion }}</p>
+                </div>
+            </div>
+
+            <div class="project-summary-meta">
+                <span><strong>Fecha límite:</strong> {{ entrega.fecha_limite }}</span>
+                {% if entrega.fecha_entrega_real %}
+                <span><strong>Último envío:</strong> {{ entrega.fecha_entrega_real }}</span>
+                {% endif %}
+                <span><strong>Versiones enviadas:</strong> {{ versiones|length }}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="review-layout" aria-label="Historial y envío de evidencias">
+        <!-- Izquierda: Calificación + Historial de versiones y retroalimentación (RF17, RF19, RF20) -->
+        <div class="review-column">
+            {% if calificacion %}
+            <div class="review-action-card">
+                <h2 class="review-card-title">Calificación obtenida</h2>
+                <div class="current-grade-box">
+                    <span class="current-grade-num">{{ "%.2f"|format(calificacion.calificacion) }}</span>
+                    <div>
+                        <strong class="current-grade-label">{{ calificacion.estado|capitalize }}</strong>
+                        <p class="current-grade-date">Evaluada el {{ calificacion.fecha }}</p>
+                    </div>
+                </div>
+                {% if calificacion.observacion_final %}
+                <p class="detail-text"><strong>Observación final:</strong> {{ calificacion.observacion_final }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <h2 class="review-section-title">Historial de entregas ({{ versiones|length }})</h2>
+
+            {% if versiones %}
+            <div class="versions-list">
+                {% for version in versiones %}
+                <article class="version-card">
+                    <div class="version-header">
+                        <h3 class="version-title">Versión {{ version.numero_version }}</h3>
+                        <span class="phase-dates">{{ version.fecha_envio }}</span>
+                    </div>
+
+                    {% if version.comentario %}
+                    <p class="version-comment">{{ version.comentario }}</p>
+                    {% endif %}
+
+                    <div class="evidence-block">
+                        <p class="detail-label">Evidencias enviadas</p>
+                        {% if version.evidencias %}
+                        <ul class="evidence-list">
+                            {% for ev in version.evidencias %}
+                            <li class="evidence-item">
+                                <span class="evidence-type">{{ ev.tipo|capitalize }}</span>
+                                {% if ev.tipo == 'enlace' %}
+                                <a href="{{ ev.ruta_o_url }}" target="_blank" rel="noopener noreferrer"
+                                    class="evidence-link">
+                                    {{ ev.nombre_original or ev.ruta_o_url }}
+                                </a>
+                                {% else %}
+                                <a href="{{ url_for('aprendiz.descargar_evidencia', id_evidencia=ev.id_evidencia) }}"
+                                    class="evidence-link">
+                                    {{ ev.nombre_original or ev.ruta_o_url }}
+                                </a>
+                                {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="detail-text">Sin evidencias registradas en esta versión.</p>
+                        {% endif %}
+                    </div>
+
+                    {% if version.retroalimentaciones %}
+                    <div class="feedback-history">
+                        <p class="detail-label">Retroalimentación del instructor</p>
+                        {% for retro in version.retroalimentaciones %}
+                        <div class="feedback-item">
+                            <div class="feedback-meta">
+                                <strong>{{ retro.instructor_nombre }}</strong>
+                                <span>{{ retro.fecha }}</span>
+                            </div>
+                            <p class="feedback-text">{{ retro.comentario }}</p>
+                            {% if retro.solicita_nueva_version %}
+                            <span class="feedback-flag">El instructor solicitó una nueva versión</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state-text">Todavía no has enviado ninguna versión para esta actividad.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Derecha: Subir entrega o nueva versión (RF16, RF18) -->
+        <aside class="review-sidebar">
+            <div class="review-action-card">
+                <h2 class="review-card-title">
+                    {% if versiones %}Subir nueva versión (v{{ versiones|length + 1 }}){% else %}Enviar primera entrega{% endif %}
+                </h2>
+                <p class="review-card-sub">
+                    Adjunta un enlace (GitHub, Drive, Figma...) y/o sube un archivo de evidencia.
+                </p>
+
+                <form action="{{ url_for('aprendiz.detalle_entrega', id_asignacion=entrega.id_asignacion) }}"
+                    method="POST" enctype="multipart/form-data" class="review-form">
+                    <div class="form-field">
+                        <label for="enlace">Enlace de evidencia (opcional)</label>
+                        <input type="url" id="enlace" name="enlace" maxlength="500"
+                            placeholder="https://github.com/usuario/proyecto">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="nombre_enlace">Título del enlace (opcional)</label>
+                        <input type="text" id="nombre_enlace" name="nombre_enlace" maxlength="255"
+                            placeholder="Ej. Repositorio en GitHub">
+                    </div>
+
+                    <div class="form-field">
+                        <label for="archivo">Archivo de evidencia (opcional)</label>
+                        <input type="file" id="archivo" name="archivo"
+                            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.png,.jpg,.jpeg,.webp,.txt">
+                        <span class="form-hint">PDF, Office, ZIP, imagen o TXT (máx. 16 MB).</span>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="comentario">Comentario de la entrega (opcional)</label>
+                        <textarea id="comentario" name="comentario" rows="3" maxlength="255"
+                            placeholder="Resume los avances o correcciones incluidos en esta versión..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-instructor-primary btn-full">
+                        {% if versiones %}Enviar versión {{ versiones|length + 1 }}{% else %}Enviar entrega{% endif %}
+                    </button>
+                </form>
+            </div>
+        </aside>
+    </section>
+</main>
+{% endblock %}

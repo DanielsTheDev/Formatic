@@ -1,0 +1,149 @@
+{% extends "aprendiz/base.html" %}
+
+{% block titulo %}{{ proyecto.nombre_proyecto }} | FormaTIC{% endblock %}
+
+{% block contenido %}
+<main class="instructor-main">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, texto in mensajes %}
+            <div class="flash-banner flash-{{ categoria }}" role="status">
+                {{ texto }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="instructor-section" aria-labelledby="titulo-proyecto-aprendiz">
+        <div class="project-detail-top">
+            <a href="{{ url_for('aprendiz.panel') }}" class="btn-volver">← Volver al inicio</a>
+        </div>
+
+        <div class="project-summary-card">
+            <div class="project-summary-header">
+                <h1 id="titulo-proyecto-aprendiz" class="section-title">{{ proyecto.nombre_proyecto }}</h1>
+                {% if proyecto.estado == 'activo' %}
+                <span class="status-badge status-activo">Activo</span>
+                {% elif proyecto.estado == 'en_pausa' %}
+                <span class="status-badge status-pausa">En pausa</span>
+                {% elif proyecto.estado == 'finalizado' %}
+                <span class="status-badge status-finalizado">Finalizado</span>
+                {% else %}
+                <span class="status-badge status-neutro">{{ proyecto.estado }}</span>
+                {% endif %}
+            </div>
+
+            <div class="project-summary-grid">
+                <div>
+                    <h2 class="detail-label">Descripción</h2>
+                    <p class="detail-text">{{ proyecto.descripcion }}</p>
+                </div>
+                <div>
+                    <h2 class="detail-label">Objetivos</h2>
+                    <p class="detail-text">{{ proyecto.objetivos }}</p>
+                </div>
+            </div>
+
+            <div class="project-summary-meta">
+                <span><strong>Instructor:</strong> {{ proyecto.instructor_nombre }}</span>
+                <span><strong>Metodología:</strong> {{ proyecto.metodologia_nombre }}</span>
+                <span><strong>Fechas:</strong> {{ proyecto.fecha_inicio }} → {{ proyecto.fecha_fin }}</span>
+                <span><strong>Equipo:</strong>
+                    {% for comp in companeros %}{{ comp.nombre }} {{ comp.apellido }}{% if not loop.last %}, {% endif %}{% endfor %}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fases y actividades asignadas (RF15) -->
+    <section class="instructor-section" aria-labelledby="titulo-actividades-aprendiz">
+        <div class="section-header">
+            <div>
+                <h2 id="titulo-actividades-aprendiz" class="section-title">Fases y actividades</h2>
+                <p class="section-subtitle">Selecciona una actividad para subir tus evidencias, ver comentarios o consultar tu nota.</p>
+            </div>
+        </div>
+
+        {% if fases %}
+        <div class="phases-list">
+            {% for fase in fases %}
+            <article class="phase-card">
+                <div class="phase-header">
+                    <div>
+                        <h3 class="phase-title">{{ fase.nombre }}</h3>
+                        <p class="phase-desc">{{ fase.descripcion }}</p>
+                    </div>
+                    <span class="phase-dates">{{ fase.fecha_inicio }} → {{ fase.fecha_fin }}</span>
+                </div>
+
+                {% if fase.actividades %}
+                <div class="table-responsive phase-table-wrap">
+                    <table class="submissions-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Actividad</th>
+                                <th scope="col">Fecha límite</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Nota</th>
+                                <th scope="col">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for act in fase.actividades %}
+                            <tr>
+                                <td>
+                                    <strong class="activity-name">{{ act.nombre }}</strong>
+                                    <p class="activity-desc">{{ act.descripcion }}</p>
+                                </td>
+                                <td>{{ act.fecha_limite }}</td>
+                                <td>
+                                    {% if act.estado_entrega == 'pendiente' %}
+                                    <span class="entrega-badge status-neutro">Pendiente</span>
+                                    {% elif act.estado_entrega == 'entregada' %}
+                                    <span class="entrega-badge entrega-entregada">Entregada</span>
+                                    {% elif act.estado_entrega == 'en_revision' %}
+                                    <span class="entrega-badge entrega-revision">En revisión</span>
+                                    {% elif act.estado_entrega == 'requiere_ajustes' %}
+                                    <span class="entrega-badge entrega-ajustes">Requiere ajustes</span>
+                                    {% elif act.estado_entrega == 'calificada' %}
+                                    <span class="entrega-badge status-activo">Calificada</span>
+                                    {% else %}
+                                    <span class="entrega-badge status-neutro">Sin asignar</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if act.calificacion is not none %}
+                                    <span class="nota-valor">{{ "%.2f"|format(act.calificacion) }}</span>
+                                    {% else %}
+                                    —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if act.id_asignacion %}
+                                    <a href="{{ url_for('aprendiz.detalle_entrega', id_asignacion=act.id_asignacion) }}"
+                                        class="btn-table-action">
+                                        {% if act.estado_entrega in ['pendiente', 'requiere_ajustes'] %}Entregar{% else %}Ver entrega{% endif %}
+                                    </a>
+                                    {% else %}
+                                    —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="phase-empty">Esta fase aún no tiene actividades publicadas.</p>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-state-text">El instructor aún no ha creado fases para este proyecto.</p>
+        </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

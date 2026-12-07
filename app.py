@@ -18,6 +18,7 @@ from routes.reportes import reportes_bp
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # Límite de subida: 16 MB
 
 # Registro de los 4 módulos del proyecto
 app.register_blueprint(auth_bp)

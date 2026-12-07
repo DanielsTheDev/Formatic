@@ -100,7 +100,10 @@
                                     {{ ev.nombre_original or ev.ruta_o_url }}
                                 </a>
                                 {% else %}
-                                <span class="evidence-name">{{ ev.nombre_original or ev.ruta_o_url }}</span>
+                                <a href="{{ url_for('aprendiz.descargar_evidencia', id_evidencia=ev.id_evidencia) }}"
+                                    class="evidence-link">
+                                    {{ ev.nombre_original or ev.ruta_o_url }}
+                                </a>
                                 {% endif %}
                             </li>
                             {% endfor %}
