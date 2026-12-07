@@ -38,6 +38,8 @@
                 class="sidebar-link {% if pagina_activa == 'proyectos' %}activo{% endif %}">Mis proyectos</a>
             <a href="{{ url_for('instructor.panel') }}#entregas"
                 class="sidebar-link {% if pagina_activa == 'entregas' %}activo{% endif %}">Entregas por revisar</a>
+            <a href="{{ url_for('reportes.inicio') }}"
+                class="sidebar-link {% if pagina_activa == 'reportes' %}activo{% endif %}">Reportes</a>
         </nav>
 
         <!-- Acciones al final de la barra lateral -->

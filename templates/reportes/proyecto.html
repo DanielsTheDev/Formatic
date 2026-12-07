@@ -1,0 +1,141 @@
+{% extends "instructor/base.html" %}
+
+{% block titulo %}Reporte: {{ proyecto.nombre_proyecto }} | FormaTIC{% endblock %}
+
+{% block contenido %}
+<main class="instructor-main">
+    <section class="instructor-section" aria-labelledby="titulo-reporte-proyecto">
+        <div class="project-detail-top no-print">
+            <a href="{{ url_for('reportes.inicio') }}" class="btn-volver">← Volver a reportes</a>
+            <div class="section-actions">
+                <a href="{{ url_for('reportes.exportar_csv', id_proyecto=proyecto.id_proyecto) }}"
+                    class="btn-cancelar">Descargar CSV</a>
+                <button type="button" class="btn-instructor-primary" onclick="window.print()">
+                    Imprimir / PDF
+                </button>
+            </div>
+        </div>
+
+        <div class="project-summary-card">
+            <div class="project-summary-header">
+                <div>
+                    <h1 id="titulo-reporte-proyecto" class="section-title">{{ proyecto.nombre_proyecto }}</h1>
+                    <p class="section-subtitle">Reporte de avance · Generado el {{ fecha_generacion }}</p>
+                </div>
+                {% if proyecto.estado == 'activo' %}
+                <span class="status-badge status-activo">Activo</span>
+                {% elif proyecto.estado == 'en_pausa' %}
+                <span class="status-badge status-pausa">En pausa</span>
+                {% elif proyecto.estado == 'finalizado' %}
+                <span class="status-badge status-finalizado">Finalizado</span>
+                {% endif %}
+            </div>
+
+            <div class="project-summary-meta">
+                <span><strong>Instructor:</strong> {{ instructor.nombre }} {{ instructor.apellido }}</span>
+                <span><strong>Metodología:</strong> {{ proyecto.metodologia_nombre }}</span>
+                <span><strong>Fechas:</strong> {{ proyecto.fecha_inicio }} → {{ proyecto.fecha_fin }}</span>
+                <span><strong>Avance global:</strong> {{ avance_global }}%</span>
+                <span><strong>Promedio general:</strong>
+                    {% if promedio_general is not none %}{{ "%.2f"|format(promedio_general) }}{% else %}—{% endif %}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Avance por aprendiz (RF08) -->
+    <section class="instructor-section" aria-labelledby="titulo-avance-aprendices">
+        <div class="section-header">
+            <h2 id="titulo-avance-aprendices" class="section-title">Avance por aprendiz</h2>
+        </div>
+
+        {% if avances_aprendices %}
+        <div class="table-responsive">
+            <table class="submissions-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Aprendiz</th>
+                        <th scope="col">Documento</th>
+                        <th scope="col">Asignadas</th>
+                        <th scope="col">Pendientes</th>
+                        <th scope="col">En revisión</th>
+                        <th scope="col">Calificadas</th>
+                        <th scope="col">Avance</th>
+                        <th scope="col">Promedio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ap in avances_aprendices %}
+                    <tr>
+                        <td><strong class="activity-name">{{ ap.nombre }} {{ ap.apellido }}</strong></td>
+                        <td>{{ ap.n_documento }}</td>
+                        <td>{{ ap.total_asignadas }}</td>
+                        <td>{{ ap.pendientes }}</td>
+                        <td>{{ ap.en_revision }}</td>
+                        <td>{{ ap.calificadas }}</td>
+                        <td>
+                            <div class="report-progress-cell">
+                                <span>{{ ap.porcentaje }}%</span>
+                                <div class="report-progress-track" aria-hidden="true">
+                                    <div class="report-progress-fill" style="width: {{ ap.porcentaje }}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if ap.promedio is not none %}
+                            <strong>{{ "%.2f"|format(ap.promedio) }}</strong>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-state-text">Este proyecto no tiene integrantes activos.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Resumen por fase y actividad -->
+    <section class="instructor-section" aria-labelledby="titulo-avance-actividades">
+        <div class="section-header">
+            <h2 id="titulo-avance-actividades" class="section-title">Resumen por actividad</h2>
+        </div>
+
+        {% if resumen_actividades %}
+        <div class="table-responsive">
+            <table class="submissions-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Fase</th>
+                        <th scope="col">Actividad</th>
+                        <th scope="col">Fecha límite</th>
+                        <th scope="col">Entregas</th>
+                        <th scope="col">Calificadas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for act in resumen_actividades %}
+                    <tr>
+                        <td>{{ act.fase_nombre }}</td>
+                        <td><strong class="activity-name">{{ act.actividad_nombre }}</strong></td>
+                        <td>{{ act.fecha_limite }}</td>
+                        <td>{{ act.entregadas }} / {{ act.total_asignadas }}</td>
+                        <td>{{ act.calificadas }} / {{ act.total_asignadas }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-state-text">Este proyecto aún no tiene actividades registradas.</p>
+        </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

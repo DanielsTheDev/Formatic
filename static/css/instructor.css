@@ -1129,3 +1129,64 @@ body.modal-abierto {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Reportes y vista de impresión (PDF) ===== */
+.report-progress-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 110px;
+}
+
+.report-progress-track {
+    flex: 1;
+    height: 7px;
+    background-color: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.report-progress-fill {
+    height: 100%;
+    background-color: var(--f-verde);
+}
+
+.report-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.report-row-actions .btn-volver {
+    height: 33px;
+    padding: 0 0.75rem;
+    font-size: 0.82rem;
+}
+
+@media print {
+    .sidebar,
+    .no-print,
+    .flash-banner {
+        display: none !important;
+    }
+
+    .sidebar-content {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    .instructor-main {
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .project-summary-card,
+    .table-responsive {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+
+    .submissions-table {
+        min-width: 0 !important;
+    }
+}
