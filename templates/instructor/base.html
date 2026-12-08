@@ -17,6 +17,7 @@
 </head>
 
 <body class="instructor-layout">
+    {% include "partials/loader.html" %}
     <!-- Barra superior visible solo en móvil (< 768px) -->
     <header class="mobile-topbar no-print">
         <a href="{{ url_for('instructor.panel') }}" class="mobile-brand">
