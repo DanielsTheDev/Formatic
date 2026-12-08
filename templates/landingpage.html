@@ -35,17 +35,75 @@
                 entregables de cada formación.
             </p>
             <div class="hero-actions">
-                <a href="/login" class="btn-primary">Empezar ahora</a>
-                <!-- Opcional: Un botón secundario -->
-                <a href="#" class="btn-secondary">Saber más</a>
+                <a href="{{ url_for('auth.login') }}" class="btn-primary">Empezar ahora</a>
+                <a href="#caracteristicas" class="btn-secondary">Saber más</a>
             </div>
         </div>
 
         <!-- Columna Derecha: Imagen / Ilustración ilustrativa -->
         <div class="hero-image">
-            <img src="../static/img/Dashboard-bro.png" alt="FormaTIC Dashboard Ilustración">
+            <img src="{{ url_for('static', filename='img/Dashboard-bro.png') }}" alt="FormaTIC Dashboard Ilustración">
         </div>
     </main>
+
+    <!-- Sección 1: Características -->
+    <section id="caracteristicas" class="landing-section" aria-labelledby="titulo-caracteristicas">
+        <div class="landing-inner">
+            <h2 id="titulo-caracteristicas" class="landing-heading">Qué ofrece FormaTIC</h2>
+
+            <div class="features-grid">
+                <article class="feature-card">
+                    <i class="fa-solid fa-folder-tree feature-icon" aria-hidden="true"></i>
+                    <h3>Proyectos por fases</h3>
+                    <p>Organiza fases, actividades, fechas límite y criterios de evaluación en un solo espacio.</p>
+                </article>
+
+                <article class="feature-card">
+                    <i class="fa-solid fa-code-branch feature-icon" aria-hidden="true"></i>
+                    <h3>Entregas con versiones</h3>
+                    <p>Los aprendices suben enlaces o archivos por versiones sin sobrescribir entregas anteriores.</p>
+                </article>
+
+                <article class="feature-card">
+                    <i class="fa-solid fa-chart-line feature-icon" aria-hidden="true"></i>
+                    <h3>Seguimiento y reportes</h3>
+                    <p>Cronograma por urgencia, retroalimentación directa, calificaciones y exportación PDF/CSV.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección 2: Cómo funciona -->
+    <section id="como-funciona" class="landing-section landing-section-alt" aria-labelledby="titulo-como-funciona">
+        <div class="landing-inner">
+            <h2 id="titulo-como-funciona" class="landing-heading">Cómo funciona</h2>
+
+            <div class="steps-grid">
+                <div class="step-card">
+                    <span class="step-num">01</span>
+                    <h3>El instructor estructura</h3>
+                    <p>Crea el proyecto formativo, define las fases y asigna aprendices y actividades.</p>
+                </div>
+
+                <div class="step-card">
+                    <span class="step-num">02</span>
+                    <h3>El aprendiz entrega</h3>
+                    <p>Consulta su cronograma de pendientes y sube evidencias o correcciones por versión.</p>
+                </div>
+
+                <div class="step-card">
+                    <span class="step-num">03</span>
+                    <h3>Evaluación y control</h3>
+                    <p>El instructor retroalimenta, califica y descarga el reporte de avance del grupo.</p>
+                </div>
+            </div>
+
+            <div class="landing-cta">
+                <a href="{{ url_for('auth.registro') }}" class="btn-primary">Crear cuenta de aprendiz</a>
+                <a href="{{ url_for('auth.login') }}" class="btn-secondary">Iniciar sesión</a>
+            </div>
+        </div>
+    </section>
 
     {% include "partials/footer.html" %}
 </body>

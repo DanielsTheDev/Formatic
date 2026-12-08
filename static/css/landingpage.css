@@ -1,3 +1,7 @@
+html {
+    scroll-behavior: smooth;
+}
+
 /* --- Header --- */
 .topbar {
     padding: 0.8rem 1.5rem;
@@ -88,7 +92,7 @@
 }
 
 .btn-primary:hover {
-    background-color: #2e8800;
+    background-color: var(--f-azul);
     /* Un verde un poco más oscuro al dar hover */
     transform: translateY(-2px);
 }
@@ -181,5 +185,119 @@
     .hero-actions .btn-secondary {
         width: 100%;
         text-align: center;
+    }
+}
+
+/* --- Secciones informativas (Características y Cómo funciona) --- */
+.landing-section {
+    padding: 4.25rem 8%;
+    border-top: 1px solid var(--borde);
+    background-color: #ffffff;
+}
+
+.landing-section-alt {
+    background-color: var(--bg-body, #f8fafc);
+}
+
+.landing-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.landing-heading {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--f-azul);
+    margin-bottom: 2rem;
+}
+
+.features-grid,
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.feature-card,
+.step-card {
+    background-color: #ffffff;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.landing-section:not(.landing-section-alt) .feature-card {
+    background-color: var(--bg-body, #f8fafc);
+}
+
+.feature-icon {
+    font-size: 1.25rem;
+    color: var(--f-verde);
+}
+
+.step-num {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--f-verde);
+    letter-spacing: 0.06em;
+}
+
+.feature-card h3,
+.step-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--f-azul);
+}
+
+.feature-card p,
+.step-card p {
+    font-size: 0.9rem;
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.landing-cta {
+    margin-top: 2.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+    .features-grid,
+    .steps-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .landing-section {
+        padding: 3rem 5%;
+    }
+
+    .landing-heading {
+        font-size: 1.45rem;
+        margin-bottom: 1.35rem;
+    }
+
+    .landing-cta {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .landing-cta .btn-primary,
+    .landing-cta .btn-secondary {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
 }
