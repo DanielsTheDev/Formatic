@@ -46,61 +46,113 @@
         </div>
     </main>
 
-    <!-- Sección 1: Características -->
-    <section id="caracteristicas" class="landing-section" aria-labelledby="titulo-caracteristicas">
+    <!-- Sección 1: Qué ofrece FormaTIC (bloque único de tarjetas) -->
+    <section id="caracteristicas" class="landing-section landing-features" aria-labelledby="titulo-caracteristicas">
         <div class="landing-inner">
-            <h2 id="titulo-caracteristicas" class="landing-heading">Qué ofrece FormaTIC</h2>
+            <header class="section-intro">
+                <p class="section-eyebrow">Funciones reales</p>
+                <h2 id="titulo-caracteristicas" class="landing-heading">Qué ofrece FormaTIC</h2>
+            </header>
 
             <div class="features-grid">
                 <article class="feature-card">
-                    <i class="fa-solid fa-folder-tree feature-icon" aria-hidden="true"></i>
-                    <h3>Proyectos por fases</h3>
-                    <p>Organiza fases, actividades, fechas límite y criterios de evaluación en un solo espacio.</p>
+                    <span class="feature-tag">Instructor</span>
+                    <h3>Proyectos, fases y equipo</h3>
+                    <p>
+                        Crea el proyecto con metodología, fechas y objetivos; arma fases y actividades con
+                        criterios de evaluación y asigna aprendices activos.
+                    </p>
                 </article>
 
                 <article class="feature-card">
-                    <i class="fa-solid fa-code-branch feature-icon" aria-hidden="true"></i>
-                    <h3>Entregas con versiones</h3>
-                    <p>Los aprendices suben enlaces o archivos por versiones sin sobrescribir entregas anteriores.</p>
+                    <span class="feature-tag">Aprendiz</span>
+                    <h3>Entregas por versión</h3>
+                    <p>
+                        Sube archivos (PDF, Office, ZIP o imágenes) o enlaces en cada versión
+                        (<code>v1</code>, <code>v2</code>...) sin sobrescribir envíos previos.
+                    </p>
                 </article>
 
                 <article class="feature-card">
-                    <i class="fa-solid fa-chart-line feature-icon" aria-hidden="true"></i>
-                    <h3>Seguimiento y reportes</h3>
-                    <p>Cronograma por urgencia, retroalimentación directa, calificaciones y exportación PDF/CSV.</p>
+                    <span class="feature-tag">Seguimiento</span>
+                    <h3>Cronograma, notas y reportes</h3>
+                    <p>
+                        Cronograma por urgencia y boletín para el aprendiz; retroalimentación, nota de
+                        0.0 a 5.0 y reportes en CSV o impresión a PDF para el instructor.
+                    </p>
                 </article>
             </div>
         </div>
     </section>
 
-    <!-- Sección 2: Cómo funciona -->
-    <section id="como-funciona" class="landing-section landing-section-alt" aria-labelledby="titulo-como-funciona">
+    <!-- Sección 2: Cómo funciona (filas alternadas con capturas reales) -->
+    <section id="como-funciona" class="landing-section landing-workflow" aria-labelledby="titulo-como-funciona">
         <div class="landing-inner">
-            <h2 id="titulo-como-funciona" class="landing-heading">Cómo funciona</h2>
+            <header class="section-intro">
+                <p class="section-eyebrow">Flujo paso a paso</p>
+                <h2 id="titulo-como-funciona" class="landing-heading">Cómo funciona</h2>
+            </header>
 
-            <div class="steps-grid">
-                <div class="step-card">
-                    <span class="step-num">01</span>
-                    <h3>El instructor estructura</h3>
-                    <p>Crea el proyecto formativo, define las fases y asigna aprendices y actividades.</p>
-                </div>
+            <div class="workflow-rows">
+                <!-- Fila 1: Captura del panel del instructor + explicación -->
+                <article class="workflow-row">
+                    <figure class="workflow-media">
+                        <img src="{{ url_for('static', filename='img/captura-panel-instructor.png') }}"
+                            alt="Captura del panel del instructor en FormaTIC mostrando los proyectos formativos activos y la tabla de entregas por revisar"
+                            width="1180" height="740" loading="lazy">
+                        <figcaption>Panel del instructor: proyectos y entregas pendientes.</figcaption>
+                    </figure>
 
-                <div class="step-card">
-                    <span class="step-num">02</span>
-                    <h3>El aprendiz entrega</h3>
-                    <p>Consulta su cronograma de pendientes y sube evidencias o correcciones por versión.</p>
-                </div>
+                    <div class="workflow-copy">
+                        <span class="workflow-step">01 · Planificación</span>
+                        <h3>El instructor estructura el proyecto y asigna actividades</h3>
+                        <p>
+                            Desde el panel crea cada proyecto, controla su estado (activo, en pausa o
+                            finalizado) y define fases con actividades evaluables que se asignan
+                            automáticamente a los aprendices del equipo.
+                        </p>
+                        <ul class="workflow-points">
+                            <li>Un proyecto activo por aprendiz para mantener foco.</li>
+                            <li>Lista centralizada de entregas pendientes por revisar.</li>
+                        </ul>
+                    </div>
+                </article>
 
-                <div class="step-card">
-                    <span class="step-num">03</span>
-                    <h3>Evaluación y control</h3>
-                    <p>El instructor retroalimenta, califica y descarga el reporte de avance del grupo.</p>
-                </div>
+                <!-- Fila 2: Explicación + captura de revisión de entrega -->
+                <article class="workflow-row workflow-row-reverse">
+                    <figure class="workflow-media">
+                        <img src="{{ url_for('static', filename='img/captura-revisar-entrega.png') }}"
+                            alt="Captura de la vista de revisión de entrega en FormaTIC con historial de versiones, archivos adjuntos y formulario de retroalimentación"
+                            width="1180" height="780" loading="lazy">
+                        <figcaption>Revisión de entrega: historial de versiones, evidencias y retroalimentación.</figcaption>
+                    </figure>
+
+                    <div class="workflow-copy">
+                        <span class="workflow-step">02 · Entrega y evaluación</span>
+                        <h3>El aprendiz entrega avances y recibe retroalimentación real</h3>
+                        <p>
+                            El aprendiz revisa su cronograma ordenado por urgencia y sube archivos o
+                            enlaces. El instructor descarga o abre las evidencias, pide una nueva versión
+                            si faltan ajustes o registra la calificación final.
+                        </p>
+                        <ul class="workflow-points">
+                            <li>Concepto automático (de Insuficiente a Sobresaliente) y notificación al aprendiz.</li>
+                            <li>Reportes de avance por proyecto y aprendiz listos para CSV o impresión a PDF.</li>
+                        </ul>
+                    </div>
+                </article>
             </div>
 
-            <div class="landing-cta">
-                <a href="{{ url_for('auth.registro') }}" class="btn-primary">Crear cuenta de aprendiz</a>
-                <a href="{{ url_for('auth.login') }}" class="btn-secondary">Iniciar sesión</a>
+            <!-- Franja de llamada a la acción integrada -->
+            <div class="landing-cta-band">
+                <div class="landing-cta-copy">
+                    <h3>¿Listo para gestionar tu proyecto formativo?</h3>
+                    <p>Regístrate como aprendiz o ingresa con tu cuenta asignada para comenzar.</p>
+                </div>
+                <div class="landing-cta-actions">
+                    <a href="{{ url_for('auth.registro') }}" class="btn-primary">Crear cuenta de aprendiz</a>
+                    <a href="{{ url_for('auth.login') }}" class="btn-cta-light">Iniciar sesión</a>
+                </div>
             </div>
         </div>
     </section>
