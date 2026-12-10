@@ -55,7 +55,7 @@
                             </td>
                             <td>{{ entrega.actividad }}</td>
                             <td>{{ entrega.proyecto }}</td>
-                            <td class="ui-td-muted">{{ entrega.fecha_entrega_real }}</td>
+                            <td class="ui-td-muted">{{ entrega.fecha_entrega_real|fecha_hora }}</td>
                             <td>
                                 {% if entrega.estado == 'entregada' %}
                                 <span class="ui-status ui-status-entregada">

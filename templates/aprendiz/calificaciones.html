@@ -68,7 +68,7 @@
                                 {% endif %}
                             </td>
                             <td>{{ nota.observacion_final or '—' }}</td>
-                            <td class="ui-td-muted">{{ nota.fecha }}</td>
+                            <td class="ui-td-muted">{{ nota.fecha|fecha_hora }}</td>
                             <td>
                                 <a href="{{ url_for('aprendiz.detalle_entrega', id_asignacion=nota.id_asignacion) }}"
                                     class="btn-table-action">Ver</a>

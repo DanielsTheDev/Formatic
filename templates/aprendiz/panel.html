@@ -53,11 +53,11 @@
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Inicio</dt>
-                        <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio }}</dd>
+                        <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio|fecha_corta }}</dd>
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Fin</dt>
-                        <dd class="ui-datagrid-content">{{ proyecto.fecha_fin }}</dd>
+                        <dd class="ui-datagrid-content">{{ proyecto.fecha_fin|fecha_corta }}</dd>
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Avance</dt>
@@ -106,7 +106,7 @@
                     </div>
                     <div class="schedule-meta">
                         <span class="urgency-tag urgency-{{ item.urgencia_nivel }}">{{ item.urgencia_texto }}</span>
-                        <span class="schedule-date">{{ item.fecha_limite }}</span>
+                        <span class="schedule-date">{{ item.fecha_limite|fecha_corta }}</span>
                     </div>
                 </a>
                 {% endfor %}
@@ -136,7 +136,7 @@
                 {% for notif in notificaciones %}
                 <li class="notif-item {% if not notif.leida %}notif-no-leida{% endif %}">
                     <p class="notif-msg">{{ notif.mensaje }}</p>
-                    <span class="notif-date">{{ notif.fecha }}</span>
+                    <span class="notif-date">{{ notif.fecha|fecha_hora }}</span>
                 </li>
                 {% endfor %}
             </ul>

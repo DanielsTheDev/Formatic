@@ -91,11 +91,11 @@
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Fecha límite</dt>
-                        <dd class="ui-datagrid-content">{{ entrega.fecha_limite }}</dd>
+                        <dd class="ui-datagrid-content">{{ entrega.fecha_limite|fecha_corta }}</dd>
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Último envío</dt>
-                        <dd class="ui-datagrid-content">{{ entrega.fecha_entrega_real or 'Sin envío' }}</dd>
+                        <dd class="ui-datagrid-content">{{ entrega.fecha_entrega_real|fecha_hora }}</dd>
                     </div>
                 </dl>
             </div>
@@ -120,7 +120,7 @@
                     <article class="ui-card">
                         <div class="ui-card-header">
                             <h3 class="ui-card-title">Versión {{ version.numero_version }}</h3>
-                            <span class="phase-dates">{{ version.fecha_envio }}</span>
+                            <span class="phase-dates">{{ version.fecha_envio|fecha_hora }}</span>
                         </div>
 
                         <div class="ui-card-body">
@@ -161,7 +161,7 @@
                                 <div class="feedback-item">
                                     <div class="feedback-meta">
                                         <strong>{{ retro.instructor_nombre }}</strong>
-                                        <span>{{ retro.fecha }}</span>
+                                        <span>{{ retro.fecha|fecha_hora }}</span>
                                     </div>
                                     <p class="feedback-text">{{ retro.comentario }}</p>
                                     {% if retro.solicita_nueva_version %}
@@ -202,7 +202,7 @@
                             <select id="id_version" name="id_version" required>
                                 {% for version in versiones %}
                                 <option value="{{ version.id_version }}">
-                                    Versión {{ version.numero_version }} ({{ version.fecha_envio }})
+                                    Versión {{ version.numero_version }} ({{ version.fecha_envio|fecha_hora }})
                                 </option>
                                 {% endfor %}
                             </select>
@@ -241,7 +241,7 @@
                         <span class="current-grade-num">{{ "%.2f"|format(calificacion.calificacion) }}</span>
                         <div>
                             <strong class="current-grade-label">{{ calificacion.estado|capitalize }}</strong>
-                            <p class="current-grade-date">Calificada el {{ calificacion.fecha }}</p>
+                            <p class="current-grade-date">Calificada el {{ calificacion.fecha|fecha_hora }}</p>
                         </div>
                     </div>
                     {% endif %}

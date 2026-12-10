@@ -75,11 +75,11 @@
                 <dl class="ui-datagrid">
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Fecha límite</dt>
-                        <dd class="ui-datagrid-content">{{ entrega.fecha_limite }}</dd>
+                        <dd class="ui-datagrid-content">{{ entrega.fecha_limite|fecha_corta }}</dd>
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Último envío</dt>
-                        <dd class="ui-datagrid-content">{{ entrega.fecha_entrega_real or 'Sin envío' }}</dd>
+                        <dd class="ui-datagrid-content">{{ entrega.fecha_entrega_real|fecha_hora }}</dd>
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Versiones</dt>
@@ -103,7 +103,7 @@
                         <span class="current-grade-num">{{ "%.2f"|format(calificacion.calificacion) }}</span>
                         <div>
                             <strong class="current-grade-label">{{ calificacion.estado|capitalize }}</strong>
-                            <p class="current-grade-date">Evaluada el {{ calificacion.fecha }}</p>
+                            <p class="current-grade-date">Evaluada el {{ calificacion.fecha|fecha_hora }}</p>
                         </div>
                     </div>
                     {% if calificacion.observacion_final %}
@@ -127,7 +127,7 @@
                     <article class="ui-card">
                         <div class="ui-card-header">
                             <h3 class="ui-card-title">Versión {{ version.numero_version }}</h3>
-                            <span class="phase-dates">{{ version.fecha_envio }}</span>
+                            <span class="phase-dates">{{ version.fecha_envio|fecha_hora }}</span>
                         </div>
 
                         <div class="ui-card-body">
@@ -168,7 +168,7 @@
                                 <div class="feedback-item">
                                     <div class="feedback-meta">
                                         <strong>{{ retro.instructor_nombre }}</strong>
-                                        <span>{{ retro.fecha }}</span>
+                                        <span>{{ retro.fecha|fecha_hora }}</span>
                                     </div>
                                     <p class="feedback-text">{{ retro.comentario }}</p>
                                     {% if retro.solicita_nueva_version %}

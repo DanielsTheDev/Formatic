@@ -45,7 +45,7 @@
         <div class="ui-card">
             <div class="ui-card-header">
                 <h2 class="ui-card-title">Resumen del proyecto</h2>
-                <span class="ui-card-meta-note">Generado el {{ fecha_generacion }}</span>
+                <span class="ui-card-meta-note">Generado el {{ fecha_generacion|fecha_hora }}</span>
             </div>
             <div class="ui-card-body">
                 <dl class="ui-datagrid ui-datagrid-4" style="border-top: none; padding-top: 0;">
@@ -163,7 +163,7 @@
                         <tr>
                             <td>{{ act.fase_nombre }}</td>
                             <td><strong class="activity-name">{{ act.actividad_nombre }}</strong></td>
-                            <td class="ui-td-muted">{{ act.fecha_limite }}</td>
+                            <td class="ui-td-muted">{{ act.fecha_limite|fecha_corta }}</td>
                             <td><span class="ui-card-count">{{ act.entregadas }} / {{ act.total_asignadas }}</span></td>
                             <td><span class="ui-card-count">{{ act.calificadas }} / {{ act.total_asignadas }}</span></td>
                         </tr>

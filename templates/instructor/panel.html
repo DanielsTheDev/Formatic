@@ -62,11 +62,11 @@
                     <dl class="ui-datagrid">
                         <div class="ui-datagrid-item">
                             <dt class="ui-datagrid-title">Inicio</dt>
-                            <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio }}</dd>
+                            <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio|fecha_corta }}</dd>
                         </div>
                         <div class="ui-datagrid-item">
                             <dt class="ui-datagrid-title">Fin</dt>
-                            <dd class="ui-datagrid-content">{{ proyecto.fecha_fin }}</dd>
+                            <dd class="ui-datagrid-content">{{ proyecto.fecha_fin|fecha_corta }}</dd>
                         </div>
                         <div class="ui-datagrid-item">
                             <dt class="ui-datagrid-title">Aprendices</dt>
@@ -126,7 +126,7 @@
                             </td>
                             <td data-label="Actividad">{{ entrega.actividad }}</td>
                             <td data-label="Proyecto">{{ entrega.proyecto }}</td>
-                            <td data-label="Fecha de entrega" class="ui-td-muted">{{ entrega.fecha_entrega_real }}</td>
+                            <td data-label="Fecha de entrega" class="ui-td-muted">{{ entrega.fecha_entrega_real|fecha_hora }}</td>
                             <td data-label="Estado">
                                 {% if entrega.estado == 'entregada' %}
                                 <span class="ui-status ui-status-entregada">

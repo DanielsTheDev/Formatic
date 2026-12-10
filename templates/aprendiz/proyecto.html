@@ -71,7 +71,7 @@
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Fechas</dt>
-                        <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio }} → {{ proyecto.fecha_fin }}</dd>
+                        <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio|fecha_corta }} → {{ proyecto.fecha_fin|fecha_corta }}</dd>
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Equipo</dt>
@@ -100,7 +100,7 @@
                         <h3 class="ui-card-title">{{ fase.nombre }}</h3>
                         <p class="phase-desc">{{ fase.descripcion }}</p>
                     </div>
-                    <span class="phase-dates">{{ fase.fecha_inicio }} → {{ fase.fecha_fin }}</span>
+                    <span class="phase-dates">{{ fase.fecha_inicio|fecha_corta }} → {{ fase.fecha_fin|fecha_corta }}</span>
                 </div>
 
                 {% if fase.actividades %}
@@ -119,7 +119,7 @@
                             {% for act in fase.actividades %}
                             <tr>
                                 <td><strong class="activity-name">{{ act.nombre }}</strong></td>
-                                <td class="ui-td-muted">{{ act.fecha_limite }}</td>
+                                <td class="ui-td-muted">{{ act.fecha_limite|fecha_corta }}</td>
                                 <td>
                                     {% if act.estado_entrega == 'pendiente' %}
                                     <span class="ui-status ui-status-finalizado">

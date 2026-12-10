@@ -80,11 +80,11 @@
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Inicio</dt>
-                        <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio }}</dd>
+                        <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio|fecha_corta }}</dd>
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Fin</dt>
-                        <dd class="ui-datagrid-content">{{ proyecto.fecha_fin }}</dd>
+                        <dd class="ui-datagrid-content">{{ proyecto.fecha_fin|fecha_corta }}</dd>
                     </div>
                     <div class="ui-datagrid-item">
                         <dt class="ui-datagrid-title">Integrantes activos</dt>
@@ -135,7 +135,7 @@
                             <h3 class="ui-card-title">{{ fase.nombre }}</h3>
                             <p class="phase-desc">{{ fase.descripcion }}</p>
                         </div>
-                        <span class="phase-dates">{{ fase.fecha_inicio }} → {{ fase.fecha_fin }}</span>
+                        <span class="phase-dates">{{ fase.fecha_inicio|fecha_corta }} → {{ fase.fecha_fin|fecha_corta }}</span>
                     </div>
 
                     {% if fase.actividades %}
@@ -154,7 +154,7 @@
                                 <tr>
                                     <td><strong class="activity-name">{{ act.nombre }}</strong></td>
                                     <td>{{ act.criterios_evaluacion }}</td>
-                                    <td class="ui-td-muted">{{ act.fecha_limite }}</td>
+                                    <td class="ui-td-muted">{{ act.fecha_limite|fecha_corta }}</td>
                                     <td>
                                         <span class="ui-card-count">
                                             {{ act.total_entregadas }} / {{ act.total_asignaciones }}
@@ -215,7 +215,7 @@
                                 </td>
                                 <td class="ui-td-muted">{{ integrante.n_documento }}</td>
                                 <td>{{ integrante.correo }}</td>
-                                <td class="ui-td-muted">{{ integrante.fecha_asignacion }}</td>
+                                <td class="ui-td-muted">{{ integrante.fecha_asignacion|fecha_corta }}</td>
                                 <td>
                                     <form action="{{ url_for('instructor.retirar_integrante', id_proyecto=proyecto.id_proyecto, id_integrante=integrante.id_integrante) }}"
                                         method="POST"
