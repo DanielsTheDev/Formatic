@@ -147,15 +147,42 @@
 
 /* ----- Componentes (componentes.css) ----- */
 :root[data-tema="oscuro"] .ui-card-header,
-:root[data-tema="oscuro"] .ui-timeline-dot {
+:root[data-tema="oscuro"] .ui-timeline-badge {
     background-color: var(--surface);
+}
+
+:root[data-tema="oscuro"] .ui-timeline-item:first-child .ui-timeline-badge {
+    background-color: var(--f-azul);
+    border-color: var(--f-azul);
+    color: #0b1220;
 }
 
 :root[data-tema="oscuro"] .ui-card-footer,
 :root[data-tema="oscuro"] .ui-card-count,
-:root[data-tema="oscuro"] .ui-table thead th,
-:root[data-tema="oscuro"] .ui-table tbody tr:hover td {
+:root[data-tema="oscuro"] .ui-card-table th,
+:root[data-tema="oscuro"] .ui-card-table tbody tr:hover,
+:root[data-tema="oscuro"] .submissions-table tbody tr:hover,
+:root[data-tema="oscuro"] .aprendiz-item:hover {
     background-color: var(--surface-subtle);
+}
+
+:root[data-tema="oscuro"] .ui-card-table th,
+:root[data-tema="oscuro"] .ui-td-muted,
+:root[data-tema="oscuro"] .ui-datagrid-title,
+:root[data-tema="oscuro"] .ui-card-meta-note,
+:root[data-tema="oscuro"] .ui-breadcrumb,
+:root[data-tema="oscuro"] .ui-tab-btn {
+    color: var(--text-muted);
+}
+
+:root[data-tema="oscuro"] .ui-tab-btn:hover,
+:root[data-tema="oscuro"] .ui-tab-btn.activa {
+    color: var(--f-azul);
+}
+
+:root[data-tema="oscuro"] .ui-avatar {
+    background-color: rgba(96, 165, 250, 0.16);
+    color: #93c5fd;
 }
 
 :root[data-tema="oscuro"] .ui-status-activo {

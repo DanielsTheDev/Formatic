@@ -14,6 +14,7 @@ import mysql.connector
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 from db import get_connection
+from routes.guards import login_requerido
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -203,3 +204,140 @@ def registro():
         return redirect(url_for("auth.login"))
 
     return render_template("registro.html", datos={}, error=None)
+
+
+def _tabla_por_rol(rol):
+    """Devuelve (tabla, columna_id) permitidas según el rol en sesión."""
+    tablas = {
+        "instructor": ("instructores", "id_instructor"),
+        "aprendiz": ("aprendices", "id_aprendiz"),
+    }
+    return tablas.get(rol)
+
+
+@auth_bp.route("/configuracion")
+@login_requerido
+def configuracion():
+    """Muestra la pantalla de configuración (tema, cuenta y contraseña)."""
+    rol = session.get("rol")
+    destino = _tabla_por_rol(rol)
+    if not destino:
+        session.clear()
+        return redirect(url_for("auth.login"))
+
+    tabla, col_id = destino
+    user_id = session["user_id"]
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            f"SELECT {col_id} AS id, n_documento, nombre, apellido, correo, estado "
+            f"FROM {tabla} WHERE {col_id} = %s",
+            (user_id,),
+        )
+        usuario = cursor.fetchone()
+        if not usuario:
+            session.clear()
+            return redirect(url_for("auth.login"))
+
+        no_leidas = 0
+        if rol == "aprendiz":
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM notificaciones "
+                "WHERE id_aprendiz = %s AND leida = 0",
+                (user_id,),
+            )
+            no_leidas = cursor.fetchone()["total"]
+    finally:
+        cursor.close()
+        conexion.close()
+
+    plantilla_base = "instructor/base.html" if rol == "instructor" else "aprendiz/base.html"
+    contexto = {
+        "plantilla_base": plantilla_base,
+        "usuario": usuario,
+        "rol": rol,
+        "pagina_activa": "configuracion",
+        "no_leidas": no_leidas,
+    }
+    # La barra lateral de cada base espera "instructor" o "aprendiz"
+    if rol == "instructor":
+        contexto["instructor"] = usuario
+    else:
+        contexto["aprendiz"] = usuario
+
+    return render_template("configuracion.html", **contexto)
+
+
+@auth_bp.route("/configuracion/contrasena", methods=["POST"])
+@login_requerido
+def cambiar_contrasena():
+    """Actualiza la contraseña del usuario autenticado verificando la actual."""
+    rol = session.get("rol")
+    destino = _tabla_por_rol(rol)
+    if not destino:
+        session.clear()
+        return redirect(url_for("auth.login"))
+
+    tabla, col_id = destino
+    user_id = session["user_id"]
+
+    actual = request.form.get("contrasena_actual", "")
+    nueva = request.form.get("nueva_contrasena", "")
+    confirmar = request.form.get("confirmar_contrasena", "")
+
+    if not actual or not nueva or not confirmar:
+        flash("Completa todos los campos de contraseña.", "error")
+        return redirect(url_for("auth.configuracion"))
+
+    if len(nueva) < 8 or len(nueva) > 72 or len(nueva.encode("utf-8")) > 72:
+        flash("La nueva contraseña debe tener entre 8 y 72 caracteres.", "error")
+        return redirect(url_for("auth.configuracion"))
+
+    if nueva != confirmar:
+        flash("La nueva contraseña y su confirmación no coinciden.", "error")
+        return redirect(url_for("auth.configuracion"))
+
+    if nueva == actual:
+        flash("La nueva contraseña debe ser diferente a la actual.", "error")
+        return redirect(url_for("auth.configuracion"))
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            f"SELECT contrasena FROM {tabla} WHERE {col_id} = %s",
+            (user_id,),
+        )
+        fila = cursor.fetchone()
+        if not fila:
+            session.clear()
+            return redirect(url_for("auth.login"))
+
+        try:
+            coincide = bcrypt.checkpw(
+                actual.encode("utf-8"),
+                fila["contrasena"].encode("utf-8"),
+            )
+        except ValueError:
+            coincide = False
+
+        if not coincide:
+            flash("La contraseña actual es incorrecta.", "error")
+            return redirect(url_for("auth.configuracion"))
+
+        nuevo_hash = bcrypt.hashpw(
+            nueva.encode("utf-8"), bcrypt.gensalt()
+        ).decode("utf-8")
+        cursor.execute(
+            f"UPDATE {tabla} SET contrasena = %s WHERE {col_id} = %s",
+            (nuevo_hash, user_id),
+        )
+        conexion.commit()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    flash("Contraseña actualizada correctamente.", "exito")
+    return redirect(url_for("auth.configuracion"))

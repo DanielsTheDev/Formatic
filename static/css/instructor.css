@@ -182,7 +182,7 @@ button:focus-visible {
 .project-card {
     background-color: var(--panel-surface);
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radius-card, 0px);
     padding: 1.35rem;
     display: flex;
     flex-direction: column;
@@ -231,7 +231,7 @@ button:focus-visible {
 .entrega-badge {
     display: inline-block;
     padding: 0.25rem 0.65rem;
-    border-radius: 999px;
+    border-radius: var(--radius-control, 0px);
     font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
@@ -274,7 +274,7 @@ button:focus-visible {
     overflow-x: auto;
     background-color: var(--panel-surface);
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radius-card, 0px);
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
 }
 
@@ -311,7 +311,7 @@ button:focus-visible {
 .empty-state {
     background-color: var(--panel-surface);
     border: 1px dashed var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radius-card, 0px);
     padding: 2rem 1.5rem;
     text-align: center;
 }
@@ -351,7 +351,7 @@ button:focus-visible {
 /* ===== Mensajes de confirmación (flash) ===== */
 .flash-banner {
     padding: 0.85rem 1.1rem;
-    border-radius: 6px;
+    border-radius: var(--radius-control, 0px);
     font-size: 0.9rem;
     font-weight: 500;
     border: 1px solid var(--borde);
@@ -484,7 +484,7 @@ td .btn-volver {
 .project-summary-card {
     background-color: var(--panel-surface);
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radius-card, 0px);
     padding: 1.5rem 1.75rem;
     display: flex;
     flex-direction: column;
@@ -548,7 +548,7 @@ td .btn-volver {
 .phase-card {
     background-color: var(--panel-surface);
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radius-card, 0px);
     padding: 1.35rem 1.5rem;
     display: flex;
     flex-direction: column;
@@ -677,7 +677,7 @@ body.modal-abierto {
     max-height: 90vh;
     background-color: var(--panel-surface);
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radius-card, 0px);
     box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
     display: flex;
     flex-direction: column;
@@ -1040,7 +1040,7 @@ body.modal-abierto {
 .review-action-card {
     background-color: var(--panel-surface);
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radius-card, 0px);
     padding: 1.35rem 1.5rem;
     display: flex;
     flex-direction: column;
@@ -1073,7 +1073,7 @@ body.modal-abierto {
     font-size: 0.9rem;
     color: var(--text-primary, #0f172a);
     background-color: var(--bg-body, #f8fafc);
-    border-left: 3px solid var(--f-azul);
+    border: 1px solid var(--borde);
     padding: 0.65rem 0.9rem;
     border-radius: var(--radius-control, 6px);
 }
@@ -1202,7 +1202,7 @@ body.modal-abierto {
     padding: 0.85rem 1rem;
     background-color: var(--badge-activo-bg);
     border: 1px solid #bbf7d0;
-    border-radius: 6px;
+    border-radius: var(--radius-control, 0px);
 }
 
 .current-grade-num {
@@ -1247,7 +1247,7 @@ body.modal-abierto {
     flex: 1;
     height: 7px;
     background-color: #e2e8f0;
-    border-radius: 4px;
+    border-radius: var(--radius-control, 0px);
     overflow: hidden;
 }
 

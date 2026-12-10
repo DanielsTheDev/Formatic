@@ -246,16 +246,11 @@ html {
 .feature-card {
     background-color: var(--bg-body, #f8fafc);
     border: 1px solid var(--borde);
-    border-top: 3px solid var(--f-azul);
-    border-radius: 6px;
+    border-radius: var(--radius-card, 8px);
     padding: 1.65rem 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-}
-
-.feature-card:nth-child(2) {
-    border-top-color: var(--f-verde);
 }
 
 .feature-tag {
@@ -314,7 +309,7 @@ html {
 .workflow-media {
     background-color: #ffffff;
     border: 1px solid var(--borde);
-    border-radius: 8px;
+    border-radius: var(--radius-card, 0px);
     overflow: hidden;
     box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.14);
 }
@@ -393,7 +388,6 @@ html {
     margin-top: 4.25rem;
     padding: 2.25rem 2.5rem;
     background-color: var(--f-azul);
-    border-left: 5px solid var(--f-verde);
     border-radius: var(--radius-card, 8px);
     display: flex;
     align-items: center;

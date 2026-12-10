@@ -29,9 +29,13 @@
     --error: #dc2626;
     --t-alertas: #dc2626;
 
-    /* Simetría global: radios y alturas de controles */
-    --radius-control: 6px;
-    --radius-card: 8px;
+    /* Tipografía: Inter para interfaz/tablas y Plus Jakarta Sans para títulos */
+    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+    /* Simetría global: esquinas rectas (0px) y alturas de controles */
+    --radius-control: 0px;
+    --radius-card: 0px;
     --control-height: 38px;
     --control-height-sm: 34px;
 }
@@ -60,10 +64,33 @@
 }
 
 body {
-    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-body);
     background-color: var(--bg-body, #f8fafc);
     color: var(--text-primary, #0f172a);
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Títulos y marca con Plus Jakarta Sans */
+h1,
+h2,
+h3,
+.logo-text,
+.sidebar-logo-text,
+.footer-logo,
+.page-loader-brand,
+.kpi-value {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+}
+
+/* Números tabulares alineados en tablas, notas y métricas */
+table,
+.kpi-value,
+.nota-valor,
+.current-grade-num,
+.promedio-box strong {
+    font-variant-numeric: tabular-nums;
 }
 
 /* ===== Pantalla de carga global ===== */

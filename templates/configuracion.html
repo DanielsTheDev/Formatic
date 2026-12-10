@@ -1,0 +1,149 @@
+{% extends plantilla_base %}
+
+{% block titulo %}Configuración | FormaTIC{% endblock %}
+
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/configuracion.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<main class="instructor-main">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, texto in mensajes %}
+            <div class="flash-banner flash-{{ categoria }}" role="status">
+                {{ texto }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="config-stack">
+        <!-- Encabezado de la pantalla -->
+        <div class="ui-page-header">
+            <div>
+                <h1 class="ui-page-title">Configuración</h1>
+            </div>
+        </div>
+
+        <!-- 1. Apariencia (Claro / Oscuro / Sistema) -->
+        <section class="ui-card" aria-labelledby="titulo-apariencia">
+            <div class="ui-card-header">
+                <h2 id="titulo-apariencia" class="ui-card-title">Apariencia</h2>
+                <span class="config-status-note" id="estadoTema" aria-live="polite">Modo claro activo</span>
+            </div>
+            <div class="ui-card-body">
+                <div class="theme-grid" role="group" aria-label="Seleccionar tema de la interfaz">
+                    <button type="button" class="theme-option" data-modo-tema="claro" aria-pressed="false">
+                        <span class="theme-option-top">
+                            <span class="theme-option-icon" aria-hidden="true">
+                                <i class="fa-solid fa-sun"></i>
+                            </span>
+                            <span class="theme-option-check" aria-hidden="true">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </span>
+                        <span class="theme-option-title">Claro</span>
+                        <span class="theme-option-desc">Paleta clara clásica</span>
+                    </button>
+
+                    <button type="button" class="theme-option" data-modo-tema="oscuro" aria-pressed="false">
+                        <span class="theme-option-top">
+                            <span class="theme-option-icon" aria-hidden="true">
+                                <i class="fa-solid fa-moon"></i>
+                            </span>
+                            <span class="theme-option-check" aria-hidden="true">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </span>
+                        <span class="theme-option-title">Oscuro</span>
+                        <span class="theme-option-desc">Descanso visual nocturno</span>
+                    </button>
+
+                    <button type="button" class="theme-option" data-modo-tema="sistema" aria-pressed="false">
+                        <span class="theme-option-top">
+                            <span class="theme-option-icon" aria-hidden="true">
+                                <i class="fa-solid fa-desktop"></i>
+                            </span>
+                            <span class="theme-option-check" aria-hidden="true">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </span>
+                        <span class="theme-option-title">Sistema</span>
+                        <span class="theme-option-desc">Sigue tu dispositivo</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Datos reales de la cuenta -->
+        <section class="ui-card" aria-labelledby="titulo-cuenta">
+            <div class="ui-card-header">
+                <h2 id="titulo-cuenta" class="ui-card-title">Mi cuenta</h2>
+            </div>
+            <div class="ui-card-body">
+                <dl class="ui-datagrid config-datagrid">
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Nombre completo</dt>
+                        <dd class="ui-datagrid-content">{{ usuario.nombre }} {{ usuario.apellido }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Rol</dt>
+                        <dd class="ui-datagrid-content">{{ 'Instructor' if rol == 'instructor' else 'Aprendiz' }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Número de documento</dt>
+                        <dd class="ui-datagrid-content">{{ usuario.n_documento }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Correo electrónico</dt>
+                        <dd class="ui-datagrid-content">{{ usuario.correo }}</dd>
+                    </div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- 3. Cambio de contraseña -->
+        <section class="ui-card" aria-labelledby="titulo-contrasena">
+            <div class="ui-card-header">
+                <h2 id="titulo-contrasena" class="ui-card-title">Cambiar contraseña</h2>
+            </div>
+            <div class="ui-card-body">
+                <form action="{{ url_for('auth.cambiar_contrasena') }}" method="POST" class="config-form">
+                    <div class="form-field">
+                        <label for="contrasena_actual">Contraseña actual</label>
+                        <input type="password" id="contrasena_actual" name="contrasena_actual"
+                            autocomplete="current-password" required>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="nueva_contrasena">Nueva contraseña</label>
+                            <input type="password" id="nueva_contrasena" name="nueva_contrasena"
+                                minlength="8" maxlength="72" autocomplete="new-password"
+                                placeholder="Mínimo 8 caracteres" required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="confirmar_contrasena">Confirmar nueva contraseña</label>
+                            <input type="password" id="confirmar_contrasena" name="confirmar_contrasena"
+                                minlength="8" maxlength="72" autocomplete="new-password"
+                                placeholder="Repite la nueva contraseña" required>
+                        </div>
+                    </div>
+
+                    <div class="config-form-actions">
+                        <button type="submit" class="btn-instructor-primary">
+                            Actualizar contraseña
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/configuracion.js') }}"></script>
+{% endblock %}

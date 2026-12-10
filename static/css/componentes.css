@@ -296,7 +296,7 @@
     flex-shrink: 0;
     width: 32px;
     height: 32px;
-    border-radius: 6px;
+    border-radius: var(--radius-control, 0px);
     display: grid;
     place-items: center;
     background-color: rgba(34, 77, 142, 0.1);
@@ -518,7 +518,7 @@
     top: 0;
     width: 36px;
     height: 36px;
-    border-radius: 6px;
+    border-radius: var(--radius-control, 0px);
     background-color: #ffffff;
     border: 1px solid var(--borde);
     color: var(--f-azul);

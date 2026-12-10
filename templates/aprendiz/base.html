@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <title>{% block titulo %}Aprendiz | FormaTIC{% endblock %}</title>
@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/aprendiz.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tema_oscuro.css') }}">
+    {% block estilos %}{% endblock %}
 </head>
 
 <body class="instructor-layout">
@@ -55,14 +56,16 @@
             </button>
         </div>
 
-        <!-- Perfil con avatar de iniciales y etiqueta clara de rol -->
-        <div class="sidebar-profile">
+        <!-- Perfil con avatar de iniciales y acceso directo a configuración -->
+        <a href="{{ url_for('auth.configuracion') }}"
+            class="sidebar-profile {% if pagina_activa == 'configuracion' %}activo{% endif %}"
+            title="Ir a configuración">
             <span class="sidebar-avatar sidebar-avatar-aprendiz" aria-hidden="true">{{ ini_ap or 'AP' }}</span>
             <div class="sidebar-profile-meta">
-                <p class="sidebar-fullname">{{ aprendiz.nombre }} {{ aprendiz.apellido }}</p>
+                <span class="sidebar-fullname">{{ aprendiz.nombre }} {{ aprendiz.apellido }}</span>
                 <span class="sidebar-role-tag role-aprendiz">Aprendiz</span>
             </div>
-        </div>
+        </a>
 
         <nav class="sidebar-nav" aria-label="Menú del aprendiz">
             <span class="sidebar-section-label">Navegación</span>
@@ -89,6 +92,14 @@
                 <i class="fa-solid fa-award sidebar-link-icon" aria-hidden="true"></i>
                 <span>Calificaciones</span>
             </a>
+
+            <span class="sidebar-section-label sidebar-section-sep">Preferencias</span>
+
+            <a href="{{ url_for('auth.configuracion') }}"
+                class="sidebar-link {% if pagina_activa == 'configuracion' %}activo{% endif %}">
+                <i class="fa-solid fa-gear sidebar-link-icon" aria-hidden="true"></i>
+                <span>Configuración</span>
+            </a>
         </nav>
 
         <div class="sidebar-footer">
@@ -104,6 +115,7 @@
     </div>
 
     <script src="{{ url_for('static', filename='js/sidebar.js') }}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 
 </html>

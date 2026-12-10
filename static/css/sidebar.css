@@ -41,27 +41,19 @@ body.menu-movil-abierto {
 .sidebar {
     position: fixed;
     top: 0;
+    bottom: 0;
     left: 0;
     width: var(--sidebar-width);
     height: 100vh;
+    height: 100dvh;
     background-color: var(--sidebar-bg);
     border-right: 1px solid var(--borde);
-    border-top: 3px solid var(--f-azul);
     display: flex;
     flex-direction: column;
-    padding: 1.15rem 1rem 1rem;
+    padding: 1.15rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
     gap: 1.1rem;
     z-index: 40;
-    overflow-y: auto;
-}
-
-/* Franja superior diferenciada según rol activo */
-.sidebar-instructor {
-    border-top-color: var(--f-azul);
-}
-
-.sidebar-aprendiz {
-    border-top-color: var(--f-verde);
+    overflow: hidden;
 }
 
 /* Marca FormaTIC en la sidebar */
@@ -90,7 +82,7 @@ body.menu-movil-abierto {
     color: var(--f-azul);
 }
 
-/* Tarjeta de perfil con avatar e indicador claro de rol */
+/* Tarjeta de perfil con avatar, rol y acceso directo a configuración */
 .sidebar-profile {
     display: flex;
     align-items: center;
@@ -98,14 +90,30 @@ body.menu-movil-abierto {
     padding: 0.7rem 0.75rem;
     background-color: var(--bg-body, #f8fafc);
     border: 1px solid var(--borde);
-    border-radius: 6px;
+    border-radius: var(--radius-control, 6px);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.sidebar-profile:hover {
+    background-color: var(--sidebar-hover-bg);
+    border-color: var(--borde-hover, #cbd5e1);
+}
+
+.sidebar-profile:active {
+    transform: scale(0.98);
+}
+
+.sidebar-profile.activo {
+    border-color: var(--f-azul);
 }
 
 .sidebar-avatar {
     flex-shrink: 0;
     width: 36px;
     height: 36px;
-    border-radius: 6px;
+    border-radius: var(--radius-control, 0px);
     display: grid;
     place-items: center;
     font-size: 0.8rem;
@@ -143,7 +151,7 @@ body.menu-movil-abierto {
 .sidebar-role-tag {
     display: inline-block;
     padding: 0.12rem 0.45rem;
-    border-radius: 4px;
+    border-radius: var(--radius-control, 0px);
     font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -167,6 +175,8 @@ body.menu-movil-abierto {
     flex-direction: column;
     gap: 0.3rem;
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .sidebar-section-label {
@@ -178,18 +188,23 @@ body.menu-movil-abierto {
     padding: 0.25rem 0.75rem 0.15rem;
 }
 
+.sidebar-section-sep {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--borde);
+}
+
 .sidebar-link {
     display: flex;
     align-items: center;
     gap: 0.7rem;
     padding: 0.66rem 0.75rem;
-    border-radius: 6px;
+    border-radius: var(--radius-control, 0px);
     color: #334155;
     font-size: 0.88rem;
     font-weight: 600;
     text-decoration: none;
-    border-left: 3px solid transparent;
-    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .sidebar-link-main {
@@ -220,7 +235,6 @@ body.menu-movil-abierto {
 .sidebar-instructor .sidebar-link.activo {
     background-color: rgba(34, 77, 142, 0.1);
     color: var(--f-azul);
-    border-left-color: var(--f-azul);
 }
 
 .sidebar-instructor .sidebar-link.activo .sidebar-link-icon {
@@ -230,15 +244,15 @@ body.menu-movil-abierto {
 .sidebar-aprendiz .sidebar-link.activo {
     background-color: var(--sidebar-active-bg);
     color: #246b00;
-    border-left-color: var(--f-verde);
 }
 
 .sidebar-aprendiz .sidebar-link.activo .sidebar-link-icon {
     color: var(--f-verde);
 }
 
-/* Cierre de sesión separado al final */
+/* Cierre de sesión separado y siempre visible al final */
 .sidebar-footer {
+    flex-shrink: 0;
     padding-top: 0.9rem;
     border-top: 1px solid var(--borde);
 }
@@ -278,6 +292,7 @@ body.menu-movil-abierto {
     }
 }
 
+.sidebar-profile:focus-visible,
 .sidebar-link:focus-visible,
 .sidebar-logout:focus-visible,
 .mobile-menu-btn:focus-visible,
@@ -314,11 +329,6 @@ body.menu-movil-abierto {
         padding: 0.65rem 1rem;
         background-color: #ffffff;
         border-bottom: 1px solid var(--borde);
-        border-top: 3px solid var(--f-azul);
-    }
-
-    .mobile-topbar-aprendiz {
-        border-top-color: var(--f-verde);
     }
 
     .mobile-brand {
@@ -341,7 +351,7 @@ body.menu-movil-abierto {
         width: 42px;
         height: 42px;
         border: 1px solid var(--borde);
-        border-radius: 6px;
+        border-radius: var(--radius-control, 0px);
         background-color: #ffffff;
         color: var(--f-azul);
         display: grid;
@@ -379,6 +389,7 @@ body.menu-movil-abierto {
 
     .sidebar {
         width: min(280px, 84vw);
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
         transform: translateX(-100%);
         transition: transform 0.24s ease;
         box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
@@ -394,7 +405,7 @@ body.menu-movil-abierto {
         width: 36px;
         height: 36px;
         border: 1px solid var(--borde);
-        border-radius: 6px;
+        border-radius: var(--radius-control, 0px);
         background-color: transparent;
         color: var(--f-azul);
         font-size: 1rem;
