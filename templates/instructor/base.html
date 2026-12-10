@@ -10,11 +10,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <title>{% block titulo %}FormaTIC{% endblock %}</title>
-    <!-- Hojas de estilo globales, del panel, componentes y barra lateral -->
+    <!-- Aplica el tema guardado antes de pintar para evitar destellos -->
+    <script src="{{ url_for('static', filename='js/tema.js') }}"></script>
+    <!-- Hojas de estilo globales, del panel, componentes, barra lateral y modo oscuro -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/componentes.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tema_oscuro.css') }}">
 </head>
 
 <body class="instructor-layout">

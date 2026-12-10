@@ -1,7 +1,7 @@
-/* Variables complementarias para estados y superficies del panel */
+/* Variables complementarias alineadas con los tokens de global.css */
 :root {
-    --panel-surface: #ffffff;
-    --panel-muted: #4b5563;
+    --panel-surface: var(--surface, #ffffff);
+    --panel-muted: var(--text-secondary, #475569);
     --badge-activo-bg: #dcfce7;
     --badge-activo-text: #166534;
     --badge-pausa-bg: #fef3c7;
@@ -43,21 +43,30 @@ button:focus-visible {
 }
 
 .btn-logout {
-    display: inline-block;
-    padding: 0.45rem 0.95rem;
-    border-radius: 4px;
-    border: 1.5px solid var(--f-azul);
-    color: var(--f-azul);
-    background-color: transparent;
-    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--control-height, 38px);
+    padding: 0 1rem;
+    border-radius: var(--radius-control, 6px);
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    background-color: var(--panel-surface);
+    font-size: 0.86rem;
     font-weight: 600;
+    line-height: 1;
     text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
 .btn-logout:hover {
-    background-color: var(--f-azul);
-    color: var(--panel-surface);
+    background-color: #fef2f2;
+    border-color: #dc2626;
+    color: #b91c1c;
+}
+
+.btn-logout:active {
+    transform: scale(0.98);
 }
 
 /* Contenedor principal del panel */
@@ -100,48 +109,67 @@ button:focus-visible {
     margin-top: 0.2rem;
 }
 
-/* Botones de acción en secciones y tarjetas */
+/* Botones unificados: primario verde sólido, secundarios azul suave y destructivo rojo suave */
 .btn-instructor-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 42px;
-    padding: 0 1.35rem;
-    border: none;
-    border-radius: 4px;
+    gap: 0.4rem;
+    height: var(--control-height, 38px);
+    padding: 0 1.15rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control, 6px);
     background-color: var(--f-verde);
     color: var(--panel-surface);
     font-family: inherit;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 600;
     line-height: 1;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.2s ease, transform 0.1s ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    transition: background-color 0.16s ease, transform 0.12s ease;
 }
 
 .btn-instructor-primary:hover {
-    background-color: var(--f-verde-oscuro, #2d8a00);
-    transform: translateY(-1px);
+    background-color: var(--f-verde-oscuro, #2d8600);
+}
+
+.btn-instructor-primary:active {
+    transform: scale(0.98);
 }
 
 .btn-secondary-action,
 .btn-table-action {
-    display: inline-block;
-    padding: 0.48rem 1rem;
-    border-radius: 4px;
-    background-color: var(--f-azul);
-    color: var(--panel-surface);
-    font-size: 0.86rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--control-height-sm, 34px);
+    padding: 0 0.9rem;
+    border-radius: var(--radius-control, 6px);
+    border: 1px solid var(--borde-hover, #cbd5e1);
+    background-color: var(--panel-surface);
+    color: var(--f-azul);
+    font-family: inherit;
+    font-size: 0.84rem;
     font-weight: 600;
+    line-height: 1;
     text-decoration: none;
-    transition: background-color 0.2s ease;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
 .btn-secondary-action:hover,
 .btn-table-action:hover {
-    background-color: var(--f-verde);
+    background-color: #eff6ff;
+    border-color: var(--f-azul);
+    color: var(--f-azul);
+}
+
+.btn-secondary-action:active,
+.btn-table-action:active {
+    transform: scale(0.98);
 }
 
 /* Cuadrícula y tarjetas de proyectos */
@@ -359,21 +387,38 @@ button:focus-visible {
 .btn-volver {
     display: inline-flex;
     align-items: center;
-    height: 38px;
+    justify-content: center;
+    gap: 0.35rem;
+    height: var(--control-height, 38px);
     padding: 0 1rem;
-    border-radius: 4px;
-    border: 1px solid var(--borde);
+    border-radius: var(--radius-control, 6px);
+    border: 1px solid var(--borde-hover, #cbd5e1);
     background-color: var(--panel-surface);
     color: var(--f-azul);
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 600;
+    line-height: 1;
     text-decoration: none;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
 .btn-volver:hover {
-    background-color: #f1f5f9;
+    background-color: #eff6ff;
     border-color: var(--f-azul);
+    color: var(--f-azul);
+}
+
+.btn-volver:active {
+    transform: scale(0.98);
+}
+
+/* Simetría dentro de celdas de tabla cuando convive con btn-table-action */
+td .btn-volver {
+    height: var(--control-height-sm, 34px);
+    padding: 0 0.85rem;
+    font-size: 0.84rem;
 }
 
 .estado-form {
@@ -390,35 +435,50 @@ button:focus-visible {
 }
 
 .estado-select {
-    height: 38px;
-    padding: 0 0.75rem;
+    height: var(--control-height, 38px);
+    min-width: 150px;
+    padding: 0 2.3rem 0 0.85rem;
     font-family: inherit;
     font-size: 0.88rem;
+    font-weight: 500;
     color: var(--text-primary, #0f172a);
     background-color: var(--panel-surface);
     border: 1px solid var(--borde);
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
+}
+
+@supports (appearance: base-select) {
+    .estado-select {
+        padding-right: 0.75rem;
+    }
 }
 
 .btn-compact-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 38px;
+    height: var(--control-height, 38px);
     padding: 0 1rem;
-    border: none;
-    border-radius: 4px;
-    background-color: var(--f-azul);
-    color: var(--panel-surface);
+    border: 1px solid var(--borde-hover, #cbd5e1);
+    border-radius: var(--radius-control, 6px);
+    background-color: var(--panel-surface);
+    color: var(--f-azul);
     font-family: inherit;
     font-size: 0.86rem;
     font-weight: 600;
+    line-height: 1;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
 .btn-compact-secondary:hover {
-    background-color: var(--f-verde);
+    background-color: #eff6ff;
+    border-color: var(--f-azul);
+    color: var(--f-azul);
+}
+
+.btn-compact-secondary:active {
+    transform: scale(0.98);
 }
 
 .project-summary-card {
@@ -522,7 +582,7 @@ button:focus-visible {
     color: var(--panel-muted);
     background-color: var(--bg-body, #f8fafc);
     border: 1px solid var(--borde);
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
     padding: 0.3rem 0.65rem;
     white-space: nowrap;
 }
@@ -549,29 +609,35 @@ button:focus-visible {
     padding: 0.65rem 0.85rem;
     background-color: var(--bg-body, #f8fafc);
     border: 1px dashed var(--borde);
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
 }
 
 .btn-danger-outline {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 34px;
+    height: var(--control-height-sm, 34px);
     padding: 0 0.85rem;
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
     border: 1px solid #fecaca;
-    background-color: #ffffff;
+    background-color: var(--panel-surface);
     color: #b91c1c;
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     font-weight: 600;
+    line-height: 1;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
 .btn-danger-outline:hover {
     background-color: #fef2f2;
     border-color: #dc2626;
+    color: #b91c1c;
+}
+
+.btn-danger-outline:active {
+    transform: scale(0.98);
 }
 
 .modal-card-sm {
@@ -643,10 +709,10 @@ body.modal-abierto {
 
 .modal-close {
     flex-shrink: 0;
-    width: 34px;
-    height: 34px;
+    width: var(--control-height-sm, 34px);
+    height: var(--control-height-sm, 34px);
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
     background: transparent;
     color: var(--panel-muted);
     display: grid;
@@ -690,29 +756,49 @@ body.modal-abierto {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 42px;
-    padding: 0 1.35rem;
-    border: 1px solid var(--borde);
-    border-radius: 4px;
+    gap: 0.4rem;
+    height: var(--control-height, 38px);
+    padding: 0 1.15rem;
+    border: 1px solid var(--borde-hover, #cbd5e1);
+    border-radius: var(--radius-control, 6px);
     background-color: var(--panel-surface);
-    color: var(--panel-muted);
+    color: var(--f-azul);
     font-family: inherit;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 600;
     line-height: 1;
+    text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 
 .btn-cancelar:hover {
-    background-color: #f1f5f9;
+    background-color: #eff6ff;
     color: var(--f-azul);
-    border-color: #cbd5e1;
+    border-color: var(--f-azul);
+}
+
+.btn-cancelar:active {
+    transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-instructor-primary,
+    .btn-secondary-action,
+    .btn-table-action,
+    .btn-volver,
+    .btn-compact-secondary,
+    .btn-cancelar,
+    .btn-danger-outline,
+    .btn-logout {
+        transition: none;
+        transform: none;
+    }
 }
 
 .form-alert {
     padding: 0.8rem 1rem;
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
     font-size: 0.88rem;
     font-weight: 500;
 }
@@ -750,10 +836,29 @@ body.modal-abierto {
     font-family: inherit;
     font-size: 0.9rem;
     color: var(--text-primary, #0f172a);
-    background-color: #ffffff;
+    background-color: var(--panel-surface);
     border: 1px solid var(--borde);
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-field select {
+    padding-right: 2.3rem;
+}
+
+.form-field select:required:invalid {
+    color: #64748b;
+}
+
+@supports (appearance: base-select) {
+    .form-field select {
+        padding-right: 0.8rem;
+    }
+
+    .form-field select:open {
+        border-color: var(--f-verde);
+        box-shadow: 0 0 0 3px rgba(57, 169, 0, 0.15);
+    }
 }
 
 .form-field textarea {
@@ -787,8 +892,8 @@ body.modal-abierto {
     max-height: 175px;
     overflow-y: auto;
     border: 1px solid var(--borde);
-    border-radius: 4px;
-    background-color: #ffffff;
+    border-radius: var(--radius-control, 6px);
+    background-color: var(--panel-surface);
     margin-top: 0.25rem;
 }
 
@@ -970,7 +1075,7 @@ body.modal-abierto {
     background-color: var(--bg-body, #f8fafc);
     border-left: 3px solid var(--f-azul);
     padding: 0.65rem 0.9rem;
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
 }
 
 .evidence-list {
@@ -986,7 +1091,7 @@ body.modal-abierto {
     gap: 0.65rem;
     padding: 0.55rem 0.75rem;
     border: 1px solid var(--borde);
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
     background-color: var(--bg-body, #f8fafc);
     font-size: 0.88rem;
 }
@@ -997,7 +1102,7 @@ body.modal-abierto {
     color: var(--f-azul);
     background-color: #dbeafe;
     padding: 0.15rem 0.5rem;
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
 }
 
 .evidence-link {
@@ -1028,8 +1133,8 @@ body.modal-abierto {
 .feedback-item {
     padding: 0.75rem 0.9rem;
     border: 1px solid var(--borde);
-    border-radius: 4px;
-    background-color: #ffffff;
+    border-radius: var(--radius-control, 6px);
+    background-color: var(--panel-surface);
 }
 
 .feedback-meta {
@@ -1059,7 +1164,7 @@ body.modal-abierto {
     color: #991b1b;
     background-color: #fee2e2;
     padding: 0.15rem 0.5rem;
-    border-radius: 4px;
+    border-radius: var(--radius-control, 6px);
 }
 
 .review-form {
@@ -1087,7 +1192,7 @@ body.modal-abierto {
 
 .btn-full {
     width: 100%;
-    height: 42px;
+    height: 40px;
 }
 
 .current-grade-box {

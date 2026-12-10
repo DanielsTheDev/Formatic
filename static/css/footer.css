@@ -1,8 +1,8 @@
 /* ===== Footer institucional FormaTIC ===== */
 .site-footer {
-    background-color: #0d3b66;
+    background-color: var(--f-azul-oscuro, #183868);
     border-top: 3px solid var(--f-verde);
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.82);
     margin-top: auto;
 }
 

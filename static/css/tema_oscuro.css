@@ -1,0 +1,331 @@
+/* ==========================================================================
+   Ajustes de Modo Oscuro para FormaTIC (se activa con html[data-tema="oscuro"]).
+   Archivo separado para mantener fácil lectura, pruebas y reversión.
+   ========================================================================== */
+
+/* ----- Pantalla de carga ----- */
+:root[data-tema="oscuro"] .page-loader {
+    background-color: rgba(11, 18, 32, 0.96);
+}
+
+:root[data-tema="oscuro"] .page-loader-brand {
+    color: #4ade80;
+}
+
+/* ----- Desplegables (<select>) en fondo oscuro ----- */
+:root[data-tema="oscuro"] select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+:root[data-tema="oscuro"] select:hover:not(:disabled) {
+    background-color: var(--surface-subtle);
+}
+
+@supports (appearance: base-select) {
+    :root[data-tema="oscuro"] select {
+        background-image: none;
+    }
+
+    :root[data-tema="oscuro"] select::picker-icon {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+
+    :root[data-tema="oscuro"] ::picker(select) {
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    :root[data-tema="oscuro"] select option:hover:not(:disabled),
+    :root[data-tema="oscuro"] select option:focus-visible:not(:disabled) {
+        background-color: var(--surface-subtle);
+        color: var(--f-azul);
+    }
+
+    :root[data-tema="oscuro"] select option:checked {
+        background-color: rgba(74, 222, 128, 0.15);
+        color: #86efac;
+    }
+
+    :root[data-tema="oscuro"] select option:checked:hover:not(:disabled),
+    :root[data-tema="oscuro"] select option:checked:focus-visible:not(:disabled) {
+        background-color: rgba(74, 222, 128, 0.22);
+        color: #86efac;
+    }
+
+    :root[data-tema="oscuro"] select option::checkmark {
+        color: #4ade80;
+    }
+}
+
+/* ----- Botones (primario, secundario y destructivo) ----- */
+:root[data-tema="oscuro"] .btn-instructor-primary,
+:root[data-tema="oscuro"] .btn-primary {
+    color: #ffffff;
+}
+
+:root[data-tema="oscuro"] .btn-secondary-action:hover,
+:root[data-tema="oscuro"] .btn-table-action:hover,
+:root[data-tema="oscuro"] .btn-volver:hover,
+:root[data-tema="oscuro"] .btn-compact-secondary:hover,
+:root[data-tema="oscuro"] .btn-cancelar:hover,
+:root[data-tema="oscuro"] .btn-secondary:hover {
+    background-color: rgba(96, 165, 250, 0.14);
+    border-color: var(--f-azul);
+    color: #93c5fd;
+}
+
+:root[data-tema="oscuro"] .btn-danger-outline,
+:root[data-tema="oscuro"] .btn-logout,
+:root[data-tema="oscuro"] .sidebar-logout {
+    border-color: rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+}
+
+:root[data-tema="oscuro"] .btn-danger-outline:hover,
+:root[data-tema="oscuro"] .btn-logout:hover,
+:root[data-tema="oscuro"] .sidebar-logout:hover {
+    background-color: rgba(239, 68, 68, 0.16);
+    border-color: #f87171;
+    color: #fecaca;
+}
+
+/* ----- Barra lateral (sidebar.css) ----- */
+:root[data-tema="oscuro"] {
+    --sidebar-bg: var(--surface);
+    --sidebar-hover-bg: var(--surface-subtle);
+    --sidebar-active-bg: rgba(74, 222, 128, 0.14);
+    --badge-activo-bg: rgba(74, 222, 128, 0.16);
+    --badge-activo-text: #86efac;
+    --badge-pausa-bg: rgba(251, 191, 36, 0.16);
+    --badge-pausa-text: #fcd34d;
+    --badge-finalizado-bg: rgba(148, 163, 184, 0.18);
+    --badge-finalizado-text: #cbd5e1;
+    --badge-entregada-bg: rgba(96, 165, 250, 0.16);
+    --badge-entregada-text: #93c5fd;
+    --badge-revision-bg: rgba(251, 146, 60, 0.16);
+    --badge-revision-text: #fdba74;
+}
+
+:root[data-tema="oscuro"] .sidebar-link {
+    color: var(--text-secondary);
+}
+
+:root[data-tema="oscuro"] .role-instructor {
+    background-color: rgba(96, 165, 250, 0.16);
+    color: #93c5fd;
+}
+
+:root[data-tema="oscuro"] .role-aprendiz {
+    background-color: rgba(74, 222, 128, 0.16);
+    color: #86efac;
+}
+
+:root[data-tema="oscuro"] .sidebar-instructor .sidebar-link.activo,
+:root[data-tema="oscuro"] .sidebar-instructor .sidebar-link.activo .sidebar-link-icon {
+    background-color: rgba(96, 165, 250, 0.14);
+    color: #93c5fd;
+}
+
+:root[data-tema="oscuro"] .sidebar-instructor .sidebar-link.activo .sidebar-link-icon {
+    background-color: transparent;
+}
+
+:root[data-tema="oscuro"] .sidebar-aprendiz .sidebar-link.activo,
+:root[data-tema="oscuro"] .sidebar-aprendiz .sidebar-link.activo .sidebar-link-icon {
+    color: #86efac;
+}
+
+:root[data-tema="oscuro"] .mobile-topbar,
+:root[data-tema="oscuro"] .mobile-menu-btn,
+:root[data-tema="oscuro"] .sidebar-close-btn {
+    background-color: var(--surface);
+    color: var(--text-primary);
+}
+
+:root[data-tema="oscuro"] .mobile-menu-dot {
+    border-color: var(--surface);
+}
+
+/* ----- Componentes (componentes.css) ----- */
+:root[data-tema="oscuro"] .ui-card-header,
+:root[data-tema="oscuro"] .ui-timeline-dot {
+    background-color: var(--surface);
+}
+
+:root[data-tema="oscuro"] .ui-card-footer,
+:root[data-tema="oscuro"] .ui-card-count,
+:root[data-tema="oscuro"] .ui-table thead th,
+:root[data-tema="oscuro"] .ui-table tbody tr:hover td {
+    background-color: var(--surface-subtle);
+}
+
+:root[data-tema="oscuro"] .ui-status-activo {
+    background-color: rgba(74, 222, 128, 0.14);
+    border-color: rgba(74, 222, 128, 0.3);
+    color: #86efac;
+}
+
+:root[data-tema="oscuro"] .ui-status-pausa {
+    background-color: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.3);
+    color: #fcd34d;
+}
+
+:root[data-tema="oscuro"] .ui-status-finalizado {
+    background-color: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #cbd5e1;
+}
+
+:root[data-tema="oscuro"] .ui-status-entregada {
+    background-color: rgba(96, 165, 250, 0.14);
+    border-color: rgba(96, 165, 250, 0.3);
+    color: #93c5fd;
+}
+
+:root[data-tema="oscuro"] .ui-status-revision {
+    background-color: rgba(251, 146, 60, 0.14);
+    border-color: rgba(251, 146, 60, 0.3);
+    color: #fdba74;
+}
+
+:root[data-tema="oscuro"] .ui-status-ajustes {
+    background-color: rgba(248, 113, 113, 0.14);
+    border-color: rgba(248, 113, 113, 0.3);
+    color: #fca5a5;
+}
+
+/* ----- Panel Instructor, Reportes y Modales (instructor.css) ----- */
+:root[data-tema="oscuro"] .flash-error,
+:root[data-tema="oscuro"] .form-alert-error,
+:root[data-tema="oscuro"] .entrega-ajustes,
+:root[data-tema="oscuro"] .feedback-flag {
+    background-color: rgba(239, 68, 68, 0.14);
+    border-color: rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+}
+
+:root[data-tema="oscuro"] .current-grade-box {
+    border-color: rgba(74, 222, 128, 0.3);
+}
+
+:root[data-tema="oscuro"] .evidence-type {
+    background-color: rgba(96, 165, 250, 0.16);
+    color: #93c5fd;
+}
+
+:root[data-tema="oscuro"] .modal-close:hover {
+    background-color: var(--surface-subtle);
+}
+
+:root[data-tema="oscuro"] .report-progress-track,
+:root[data-tema="oscuro"] .progress-track {
+    background-color: var(--borde);
+}
+
+/* ----- Panel Aprendiz (aprendiz.css) ----- */
+:root[data-tema="oscuro"] .schedule-item {
+    background-color: var(--surface);
+}
+
+:root[data-tema="oscuro"] .schedule-item:hover {
+    background-color: var(--surface-subtle);
+}
+
+:root[data-tema="oscuro"] .notif-no-leida {
+    background-color: rgba(74, 222, 128, 0.1);
+}
+
+:root[data-tema="oscuro"] .urgency-urgente,
+:root[data-tema="oscuro"] .concepto-insuficiente {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+}
+
+:root[data-tema="oscuro"] .urgency-pronto,
+:root[data-tema="oscuro"] .concepto-aceptable {
+    background-color: rgba(251, 191, 36, 0.16);
+    color: #fcd34d;
+}
+
+:root[data-tema="oscuro"] .urgency-tiempo,
+:root[data-tema="oscuro"] .concepto-sobresaliente,
+:root[data-tema="oscuro"] .concepto-excelente {
+    background-color: rgba(74, 222, 128, 0.16);
+    color: #86efac;
+}
+
+:root[data-tema="oscuro"] .concepto-bueno {
+    background-color: rgba(96, 165, 250, 0.16);
+    color: #93c5fd;
+}
+
+/* Textos verdes destacados con alto contraste sobre oscuro */
+:root[data-tema="oscuro"] .link-verde,
+:root[data-tema="oscuro"] .aprendices-count,
+:root[data-tema="oscuro"] .grade-preview,
+:root[data-tema="oscuro"] .kpi-value-verde,
+:root[data-tema="oscuro"] .promedio-box strong,
+:root[data-tema="oscuro"] .highlight-verde {
+    color: #4ade80;
+}
+
+/* ----- Login y Registro (login.css) ----- */
+:root[data-tema="oscuro"] .server-error {
+    background-color: rgba(239, 68, 68, 0.14);
+    border-color: rgba(248, 113, 113, 0.35);
+    color: #fecaca;
+}
+
+:root[data-tema="oscuro"] .server-success {
+    background-color: rgba(74, 222, 128, 0.14);
+    border-color: rgba(74, 222, 128, 0.35);
+    color: #86efac;
+}
+
+:root[data-tema="oscuro"] #loginAlert {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-tema="oscuro"] #loginAlert .alert-icon {
+    background-color: rgba(239, 68, 68, 0.16);
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
+:root[data-tema="oscuro"] #loginAlert .alert-close:hover {
+    background-color: var(--surface-subtle);
+}
+
+/* ----- Landing page (landingpage.css) ----- */
+:root[data-tema="oscuro"] .landing-section-light {
+    background-color: var(--bg-body);
+}
+
+:root[data-tema="oscuro"] .landing-section-muted,
+:root[data-tema="oscuro"] .workflow-media,
+:root[data-tema="oscuro"] .workflow-caption {
+    background-color: var(--surface);
+}
+
+:root[data-tema="oscuro"] .hero-description,
+:root[data-tema="oscuro"] .feature-card p,
+:root[data-tema="oscuro"] .workflow-copy p,
+:root[data-tema="oscuro"] .workflow-caption {
+    color: var(--text-secondary);
+}
+
+:root[data-tema="oscuro"] .landing-cta-band {
+    background-color: var(--f-azul-oscuro);
+}
+
+/* En impresión se desactivan los fondos oscuros para ahorrar tinta y mantener legibilidad */
+@media print {
+    :root[data-tema="oscuro"] body,
+    :root[data-tema="oscuro"] .ui-card,
+    :root[data-tema="oscuro"] .ui-card-header,
+    :root[data-tema="oscuro"] .ui-card-footer {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+    }
+}
