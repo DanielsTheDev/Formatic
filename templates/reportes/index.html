@@ -15,74 +15,92 @@
     {% endwith %}
 
     <section class="instructor-section" aria-labelledby="titulo-reportes">
-        <div class="section-header">
-            <h1 id="titulo-reportes" class="section-title">Reportes y avances</h1>
+        <div class="ui-page-header">
+            <div>
+                <p class="ui-page-pretitle">Seguimiento</p>
+                <h1 id="titulo-reportes" class="ui-page-title">Reportes y avances</h1>
+            </div>
         </div>
 
-        {% if proyectos %}
-        <div class="table-responsive">
-            <table class="submissions-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Proyecto</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Aprendices</th>
-                        <th scope="col">Actividades</th>
-                        <th scope="col">Avance</th>
-                        <th scope="col">Promedio</th>
-                        <th scope="col">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for proyecto in proyectos %}
-                    <tr>
-                        <td><strong class="activity-name">{{ proyecto.nombre_proyecto }}</strong></td>
-                        <td>
-                            {% if proyecto.estado == 'activo' %}
-                            <span class="status-badge status-activo">Activo</span>
-                            {% elif proyecto.estado == 'en_pausa' %}
-                            <span class="status-badge status-pausa">En pausa</span>
-                            {% elif proyecto.estado == 'finalizado' %}
-                            <span class="status-badge status-finalizado">Finalizado</span>
-                            {% else %}
-                            <span class="status-badge status-neutro">{{ proyecto.estado }}</span>
-                            {% endif %}
-                        </td>
-                        <td>{{ proyecto.total_integrantes }}</td>
-                        <td>{{ proyecto.total_actividades }}</td>
-                        <td>
-                            <div class="report-progress-cell">
-                                <span>{{ proyecto.porcentaje }}%</span>
-                                <div class="report-progress-track" aria-hidden="true">
-                                    <div class="report-progress-fill" style="width: {{ proyecto.porcentaje }}%;"></div>
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h2 class="ui-card-title">Proyectos del instructor</h2>
+                <span class="ui-card-count">{{ proyectos|length }}</span>
+            </div>
+
+            {% if proyectos %}
+            <div class="ui-table-wrap">
+                <table class="ui-card-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Proyecto</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Aprendices</th>
+                            <th scope="col">Actividades</th>
+                            <th scope="col">Avance</th>
+                            <th scope="col">Promedio</th>
+                            <th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for proyecto in proyectos %}
+                        <tr>
+                            <td><strong class="activity-name">{{ proyecto.nombre_proyecto }}</strong></td>
+                            <td>
+                                {% if proyecto.estado == 'activo' %}
+                                <span class="ui-status ui-status-activo">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>Activo
+                                </span>
+                                {% elif proyecto.estado == 'en_pausa' %}
+                                <span class="ui-status ui-status-pausa">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>En pausa
+                                </span>
+                                {% elif proyecto.estado == 'finalizado' %}
+                                <span class="ui-status ui-status-finalizado">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>Finalizado
+                                </span>
+                                {% else %}
+                                <span class="ui-status">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>{{ proyecto.estado }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ proyecto.total_integrantes }}</td>
+                            <td>{{ proyecto.total_actividades }}</td>
+                            <td>
+                                <div class="report-progress-cell">
+                                    <span>{{ proyecto.porcentaje }}%</span>
+                                    <div class="report-progress-track" aria-hidden="true">
+                                        <div class="report-progress-fill" style="width: {{ proyecto.porcentaje }}%;"></div>
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
-                        <td>
-                            {% if proyecto.promedio_notas is not none %}
-                            <strong>{{ "%.2f"|format(proyecto.promedio_notas) }}</strong>
-                            {% else %}
-                            —
-                            {% endif %}
-                        </td>
-                        <td>
-                            <div class="report-row-actions">
-                                <a href="{{ url_for('reportes.reporte_proyecto', id_proyecto=proyecto.id_proyecto) }}"
-                                    class="btn-table-action">Ver reporte</a>
-                                <a href="{{ url_for('reportes.exportar_csv', id_proyecto=proyecto.id_proyecto) }}"
-                                    class="btn-volver">CSV</a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                            </td>
+                            <td>
+                                {% if proyecto.promedio_notas is not none %}
+                                <strong>{{ "%.2f"|format(proyecto.promedio_notas) }}</strong>
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="report-row-actions">
+                                    <a href="{{ url_for('reportes.reporte_proyecto', id_proyecto=proyecto.id_proyecto) }}"
+                                        class="btn-table-action">Ver reporte</a>
+                                    <a href="{{ url_for('reportes.exportar_csv', id_proyecto=proyecto.id_proyecto) }}"
+                                        class="btn-volver">CSV</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="ui-card-body">
+                <p class="empty-state-text">Aún no tienes proyectos para generar reportes.</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <div class="empty-state">
-            <p class="empty-state-text">Aún no tienes proyectos para generar reportes.</p>
-        </div>
-        {% endif %}
     </section>
 </main>
 {% endblock %}

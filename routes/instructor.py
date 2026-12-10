@@ -131,6 +131,69 @@ def panel():
     )
 
 
+@instructor_bp.route("/entregas")
+@rol_requerido("instructor")
+def entregas_pendientes():
+    """Vista dedicada de entregas por revisar e historial reciente del instructor."""
+    instructor = _instructor_actual()
+    id_instructor = instructor["id"]
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        # 1. Entregas pendientes de revisión
+        cursor.execute(
+            "SELECT a.id_asignacion, "
+            "CONCAT(ap.nombre, ' ', ap.apellido) AS aprendiz_nombre, "
+            "ac.nombre AS actividad, "
+            "p.nombre_proyecto AS proyecto, "
+            "a.fecha_entrega_real, a.estado "
+            "FROM asignaciones a "
+            "JOIN integrantes i ON a.id_integrante = i.id_integrante "
+            "JOIN aprendices ap ON i.id_aprendiz = ap.id_aprendiz "
+            "JOIN actividades ac ON a.id_actividad = ac.id_actividad "
+            "JOIN fases f ON ac.id_fase = f.id_fase "
+            "JOIN proyectos p ON f.id_proyecto = p.id_proyecto "
+            "WHERE p.id_instructor = %s "
+            "AND a.estado IN ('entregada', 'en_revision') "
+            "ORDER BY a.fecha_entrega_real ASC",
+            (id_instructor,),
+        )
+        pendientes = cursor.fetchall()
+
+        # 2. Entregas recientes ya revisadas (calificadas o con ajustes solicitados)
+        cursor.execute(
+            "SELECT a.id_asignacion, "
+            "CONCAT(ap.nombre, ' ', ap.apellido) AS aprendiz_nombre, "
+            "ac.nombre AS actividad, "
+            "p.nombre_proyecto AS proyecto, "
+            "a.fecha_entrega_real, a.estado, c.calificacion "
+            "FROM asignaciones a "
+            "JOIN integrantes i ON a.id_integrante = i.id_integrante "
+            "JOIN aprendices ap ON i.id_aprendiz = ap.id_aprendiz "
+            "JOIN actividades ac ON a.id_actividad = ac.id_actividad "
+            "JOIN fases f ON ac.id_fase = f.id_fase "
+            "JOIN proyectos p ON f.id_proyecto = p.id_proyecto "
+            "LEFT JOIN calificaciones c ON c.id_asignacion = a.id_asignacion "
+            "WHERE p.id_instructor = %s "
+            "AND a.estado IN ('requiere_ajustes', 'calificada') "
+            "ORDER BY a.fecha_entrega_real DESC LIMIT 15",
+            (id_instructor,),
+        )
+        historial = cursor.fetchall()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    return render_template(
+        "instructor/entregas.html",
+        instructor=instructor,
+        pendientes=pendientes,
+        historial=historial,
+        pagina_activa="entregas",
+    )
+
+
 @instructor_bp.route("/proyecto/crear", methods=["GET", "POST"])
 @rol_requerido("instructor")
 def crear_proyecto():

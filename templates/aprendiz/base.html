@@ -12,6 +12,7 @@
     <title>{% block titulo %}Aprendiz | FormaTIC{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/componentes.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/aprendiz.css') }}">
 </head>
@@ -19,11 +20,12 @@
 <body class="instructor-layout">
     {% include "partials/loader.html" %}
     <!-- Barra superior visible solo en móvil (< 768px) -->
-    <header class="mobile-topbar no-print">
+    <header class="mobile-topbar mobile-topbar-aprendiz no-print">
         <a href="{{ url_for('aprendiz.panel') }}" class="mobile-brand">
             <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo de FormaTIC"
                 class="sidebar-logo-img">
             <span class="sidebar-logo-text">Forma<span class="sidebar-logo-highlight">TIC</span></span>
+            <span class="sidebar-role-tag role-aprendiz">Aprendiz</span>
         </a>
         <button type="button" class="mobile-menu-btn" id="btnAbrirMenu" aria-label="Abrir menú"
             aria-controls="sidebarMenu" aria-expanded="false">
@@ -37,43 +39,60 @@
     <div class="sidebar-overlay no-print" id="sidebarOverlay" hidden></div>
 
     <!-- Barra lateral del aprendiz -->
-    <aside class="sidebar" id="sidebarMenu" aria-label="Barra lateral del aprendiz">
+    {% set ini_ap = (aprendiz.nombre[0] if aprendiz.nombre else '') ~ (aprendiz.apellido[0] if aprendiz.apellido else '') %}
+    <aside class="sidebar sidebar-aprendiz" id="sidebarMenu" aria-label="Barra lateral del aprendiz">
         <div class="sidebar-header-row">
-            <div class="sidebar-brand">
+            <a href="{{ url_for('aprendiz.panel') }}" class="sidebar-brand">
                 <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo de FormaTIC"
                     class="sidebar-logo-img">
                 <span class="sidebar-logo-text">Forma<span class="sidebar-logo-highlight">TIC</span></span>
-            </div>
+            </a>
             <button type="button" class="sidebar-close-btn" id="btnCerrarMenu" aria-label="Cerrar menú">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
 
+        <!-- Perfil con avatar de iniciales y etiqueta clara de rol -->
         <div class="sidebar-profile">
-            <i class="fa-solid fa-user-graduate sidebar-profile-icon"></i>
-            <p class="sidebar-fullname">{{ aprendiz.nombre }} {{ aprendiz.apellido }}</p>
+            <span class="sidebar-avatar sidebar-avatar-aprendiz" aria-hidden="true">{{ ini_ap or 'AP' }}</span>
+            <div class="sidebar-profile-meta">
+                <p class="sidebar-fullname">{{ aprendiz.nombre }} {{ aprendiz.apellido }}</p>
+                <span class="sidebar-role-tag role-aprendiz">Aprendiz</span>
+            </div>
         </div>
 
         <nav class="sidebar-nav" aria-label="Menú del aprendiz">
+            <span class="sidebar-section-label">Navegación</span>
+
             <a href="{{ url_for('aprendiz.panel') }}"
                 class="sidebar-link sidebar-link-notif {% if pagina_activa == 'inicio' %}activo{% endif %}">
-                <span>Inicio</span>
+                <span class="sidebar-link-main">
+                    <i class="fa-solid fa-calendar-days sidebar-link-icon" aria-hidden="true"></i>
+                    <span>Inicio</span>
+                </span>
                 {% if no_leidas %}
                 <span class="sidebar-count" title="Notificaciones sin leer">{{ no_leidas }}</span>
                 {% endif %}
             </a>
+
             <a href="{{ url_for('aprendiz.mi_proyecto') }}"
                 class="sidebar-link {% if pagina_activa == 'proyectos' %}activo{% endif %}">
-                Mi proyecto
+                <i class="fa-solid fa-folder-open sidebar-link-icon" aria-hidden="true"></i>
+                <span>Mi proyecto</span>
             </a>
+
             <a href="{{ url_for('aprendiz.calificaciones') }}"
                 class="sidebar-link {% if pagina_activa == 'calificaciones' %}activo{% endif %}">
-                Calificaciones
+                <i class="fa-solid fa-award sidebar-link-icon" aria-hidden="true"></i>
+                <span>Calificaciones</span>
             </a>
         </nav>
 
         <div class="sidebar-footer">
-            <a href="{{ url_for('auth.logout') }}" class="sidebar-logout">Cerrar sesión</a>
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-logout">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                <span>Cerrar sesión</span>
+            </a>
         </div>
     </aside>
 

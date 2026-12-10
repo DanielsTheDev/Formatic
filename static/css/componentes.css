@@ -1,0 +1,567 @@
+/* ==========================================================================
+   Componentes reutilizables estilo Tabler adaptados a la paleta de FormaTIC.
+   Archivo independiente de global.css para poder ajustar o revertir fácil.
+   ========================================================================== */
+
+/* ----- 1. Page Header (pre-título, título y acciones alineadas) ----- */
+.ui-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+.ui-page-pretitle {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+}
+
+.ui-page-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--f-azul);
+    line-height: 1.2;
+    margin: 0;
+}
+
+.ui-page-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+/* ----- 2. Status Dot (indicadores de estado con punto de color) ----- */
+.ui-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.6rem;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    background-color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--text-primary, #0f172a);
+    white-space: nowrap;
+}
+
+.ui-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-color: #94a3b8;
+}
+
+.ui-status-activo {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+.ui-status-activo .ui-status-dot {
+    background-color: var(--f-verde);
+}
+
+.ui-status-pausa {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+.ui-status-pausa .ui-status-dot {
+    background-color: #d97706;
+}
+
+.ui-status-finalizado {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+.ui-status-finalizado .ui-status-dot {
+    background-color: #64748b;
+}
+
+.ui-status-entregada {
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1e40af;
+}
+
+.ui-status-entregada .ui-status-dot {
+    background-color: var(--f-azul);
+}
+
+.ui-status-revision {
+    background-color: #fff7ed;
+    border-color: #fed7aa;
+    color: #9a3412;
+}
+
+.ui-status-revision .ui-status-dot {
+    background-color: #ea580c;
+}
+
+.ui-status-ajustes {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.ui-status-ajustes .ui-status-dot {
+    background-color: #dc2626;
+}
+
+/* ----- 3. Card + Card-Table (tarjetas y tablas integradas en tarjeta) ----- */
+.ui-card {
+    background-color: #ffffff;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ui-card-interactive:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.14);
+}
+
+.ui-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--borde);
+    background-color: #ffffff;
+}
+
+.ui-card-title {
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--f-azul);
+    line-height: 1.3;
+    margin: 0;
+}
+
+.ui-card-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 0.45rem;
+    border-radius: 4px;
+    background-color: #f1f5f9;
+    border: 1px solid var(--borde);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--f-azul);
+}
+
+.ui-card-body {
+    padding: 1.15rem 1.25rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.ui-card-text {
+    font-size: 0.88rem;
+    color: #475569;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.ui-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 1.25rem;
+    border-top: 1px solid var(--borde);
+    background-color: #f8fafc;
+}
+
+.ui-card-meta-note {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+/* Tabla limpia integrada dentro de .ui-card */
+.ui-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ui-card-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 640px;
+}
+
+.ui-card-table th {
+    padding: 0.7rem 1.25rem;
+    background-color: #f8fafc;
+    border-bottom: 1px solid var(--borde);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.ui-card-table td {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--borde);
+    font-size: 0.88rem;
+    color: var(--text-primary, #0f172a);
+    vertical-align: middle;
+}
+
+.ui-card-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ui-card-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.ui-td-muted {
+    color: #64748b;
+    font-size: 0.84rem;
+    white-space: nowrap;
+}
+
+/* ----- 4. DataGrid (pares etiqueta arriba / valor abajo) ----- */
+.ui-datagrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--borde);
+}
+
+.ui-datagrid-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.ui-datagrid-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+}
+
+.ui-datagrid-content {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-primary, #0f172a);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ----- 5. Avatar de iniciales (identidad en tablas y listas) ----- */
+.ui-user-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.ui-avatar {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    background-color: rgba(34, 77, 142, 0.1);
+    color: var(--f-azul);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.ui-user-name {
+    font-weight: 600;
+    color: var(--text-primary, #0f172a);
+}
+
+/* ----- Adaptación móvil (<= 640px) ----- */
+@media (max-width: 640px) {
+    .ui-page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+    }
+
+    .ui-page-title {
+        font-size: 1.32rem;
+    }
+
+    .ui-page-actions .btn-instructor-primary {
+        width: 100%;
+    }
+
+    .ui-card-header,
+    .ui-card-body,
+    .ui-card-footer {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .ui-datagrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ui-card-table {
+        min-width: 540px;
+    }
+
+    .ui-card-table th,
+    .ui-card-table td {
+        padding: 0.7rem 0.85rem;
+    }
+}
+
+/* ----- Breadcrumb (migas de pan sobre Page Header) ----- */
+.ui-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0 0 0.45rem;
+    padding: 0;
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.ui-breadcrumb a {
+    color: var(--f-azul);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ui-breadcrumb a:hover {
+    color: var(--f-verde);
+    text-decoration: underline;
+}
+
+.ui-breadcrumb-sep {
+    color: #94a3b8;
+    user-select: none;
+}
+
+.ui-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+/* Variante de DataGrid de 4 columnas para resúmenes de detalle */
+.ui-datagrid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ui-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+/* ----- 6. Card Tabs (pestañas para dividir secciones sin sábana larga) ----- */
+.ui-tabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    border-bottom: 1px solid var(--borde);
+}
+
+.ui-tabs-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ui-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: transparent;
+    color: #64748b;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.ui-tab-btn:hover {
+    color: var(--f-azul);
+}
+
+.ui-tab-btn.activa {
+    color: var(--f-azul);
+    border-bottom-color: var(--f-verde);
+}
+
+.ui-tab-btn:focus-visible {
+    outline: 2px solid var(--f-azul);
+    outline-offset: -2px;
+}
+
+.ui-tab-panel[hidden] {
+    display: none;
+}
+
+.ui-tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.ui-tab-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+@media (max-width: 768px) {
+    .ui-datagrid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ui-two-col {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .ui-tab-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ui-tab-toolbar .btn-cancelar,
+    .ui-tab-toolbar .btn-instructor-primary {
+        width: 100%;
+    }
+}
+
+/* ----- 7. Timeline vertical conectada (historial de versiones) ----- */
+.ui-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.ui-timeline-item {
+    position: relative;
+    padding-left: 3rem;
+}
+
+/* Línea vertical conectora entre eventos */
+.ui-timeline-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 38px;
+    bottom: -1.15rem;
+    width: 2px;
+    background-color: var(--borde);
+}
+
+.ui-timeline-badge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background-color: #ffffff;
+    border: 1px solid var(--borde);
+    color: var(--f-azul);
+    display: grid;
+    place-items: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    z-index: 1;
+}
+
+/* Resalta la versión más reciente (primera de la lista) */
+.ui-timeline-item:first-child .ui-timeline-badge {
+    background-color: var(--f-azul);
+    border-color: var(--f-azul);
+    color: #ffffff;
+}
+
+@media (max-width: 640px) {
+    .ui-timeline-item {
+        padding-left: 2.5rem;
+    }
+
+    .ui-timeline-item:not(:last-child)::before {
+        left: 14px;
+        top: 32px;
+    }
+
+    .ui-timeline-badge {
+        width: 30px;
+        height: 30px;
+        font-size: 0.72rem;
+    }
+}
+
+/* Impresión limpia de tarjetas y tablas en reportes PDF */
+@media print {
+    .ui-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+    }
+
+    .ui-card-table {
+        min-width: 0 !important;
+    }
+}

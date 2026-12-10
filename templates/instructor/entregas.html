@@ -1,0 +1,154 @@
+{% extends "instructor/base.html" %}
+
+{% block titulo %}Entregas por revisar | FormaTIC{% endblock %}
+
+{% block contenido %}
+<main class="instructor-main">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, texto in mensajes %}
+            <div class="flash-banner flash-{{ categoria }}" role="status">
+                {{ texto }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="instructor-section" aria-labelledby="titulo-bandeja-entregas">
+        <div class="ui-page-header">
+            <div>
+                <p class="ui-page-pretitle">Evaluación</p>
+                <h1 id="titulo-bandeja-entregas" class="ui-page-title">Entregas por revisar</h1>
+            </div>
+        </div>
+
+        <!-- Entregas pendientes de revisión -->
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h2 class="ui-card-title">Pendientes</h2>
+                <span class="ui-card-count">{{ pendientes|length }}</span>
+            </div>
+
+            {% if pendientes %}
+            <div class="ui-table-wrap">
+                <table class="ui-card-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Aprendiz</th>
+                            <th scope="col">Actividad</th>
+                            <th scope="col">Proyecto</th>
+                            <th scope="col">Fecha de entrega</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entrega in pendientes %}
+                        {% set partes = entrega.aprendiz_nombre.split() %}
+                        {% set iniciales = (partes[0][0] ~ (partes[1][0] if partes|length > 1 else '')) if partes else '?' %}
+                        <tr>
+                            <td>
+                                <div class="ui-user-cell">
+                                    <span class="ui-avatar" aria-hidden="true">{{ iniciales }}</span>
+                                    <span class="ui-user-name">{{ entrega.aprendiz_nombre }}</span>
+                                </div>
+                            </td>
+                            <td>{{ entrega.actividad }}</td>
+                            <td>{{ entrega.proyecto }}</td>
+                            <td class="ui-td-muted">{{ entrega.fecha_entrega_real }}</td>
+                            <td>
+                                {% if entrega.estado == 'entregada' %}
+                                <span class="ui-status ui-status-entregada">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>Entregada
+                                </span>
+                                {% else %}
+                                <span class="ui-status ui-status-revision">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>En revisión
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('instructor.revisar_entrega', id_asignacion=entrega.id_asignacion) }}"
+                                    class="btn-table-action">Revisar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="ui-card-body">
+                <p class="empty-state-text">No tienes entregas pendientes por revisar.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Historial reciente de entregas ya atendidas -->
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h2 class="ui-card-title">Revisadas recientemente</h2>
+                <span class="ui-card-count">{{ historial|length }}</span>
+            </div>
+
+            {% if historial %}
+            <div class="ui-table-wrap">
+                <table class="ui-card-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Aprendiz</th>
+                            <th scope="col">Actividad</th>
+                            <th scope="col">Proyecto</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Nota</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in historial %}
+                        {% set partes = item.aprendiz_nombre.split() %}
+                        {% set iniciales = (partes[0][0] ~ (partes[1][0] if partes|length > 1 else '')) if partes else '?' %}
+                        <tr>
+                            <td>
+                                <div class="ui-user-cell">
+                                    <span class="ui-avatar" aria-hidden="true">{{ iniciales }}</span>
+                                    <span class="ui-user-name">{{ item.aprendiz_nombre }}</span>
+                                </div>
+                            </td>
+                            <td>{{ item.actividad }}</td>
+                            <td>{{ item.proyecto }}</td>
+                            <td>
+                                {% if item.estado == 'calificada' %}
+                                <span class="ui-status ui-status-activo">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>Calificada
+                                </span>
+                                {% else %}
+                                <span class="ui-status ui-status-pausa">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>Requiere ajustes
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.calificacion is not none %}
+                                <strong>{{ "%.2f"|format(item.calificacion) }}</strong>
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('instructor.revisar_entrega', id_asignacion=item.id_asignacion) }}"
+                                    class="btn-volver">Ver</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="ui-card-body">
+                <p class="empty-state-text">Aún no hay entregas revisadas recientemente.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}

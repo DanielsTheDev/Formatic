@@ -15,67 +15,97 @@
     {% endwith %}
 
     <section class="instructor-section" aria-labelledby="titulo-proyecto-aprendiz">
-        <div class="project-detail-top">
-            <a href="{{ url_for('aprendiz.panel') }}" class="btn-volver">← Volver al inicio</a>
+        <div class="ui-page-header">
+            <div>
+                <nav aria-label="Ruta de navegación">
+                    <ol class="ui-breadcrumb">
+                        <li><a href="{{ url_for('aprendiz.panel') }}">Inicio</a></li>
+                        <li class="ui-breadcrumb-sep" aria-hidden="true">/</li>
+                        <li aria-current="page">{{ proyecto.nombre_proyecto }}</li>
+                    </ol>
+                </nav>
+                <div class="ui-title-row">
+                    <h1 id="titulo-proyecto-aprendiz" class="ui-page-title">{{ proyecto.nombre_proyecto }}</h1>
+                    {% if proyecto.estado == 'activo' %}
+                    <span class="ui-status ui-status-activo">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Activo
+                    </span>
+                    {% elif proyecto.estado == 'en_pausa' %}
+                    <span class="ui-status ui-status-pausa">
+                        <span class="ui-status-dot" aria-hidden="true"></span>En pausa
+                    </span>
+                    {% elif proyecto.estado == 'finalizado' %}
+                    <span class="ui-status ui-status-finalizado">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Finalizado
+                    </span>
+                    {% else %}
+                    <span class="ui-status">
+                        <span class="ui-status-dot" aria-hidden="true"></span>{{ proyecto.estado }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
         </div>
 
-        <div class="project-summary-card">
-            <div class="project-summary-header">
-                <h1 id="titulo-proyecto-aprendiz" class="section-title">{{ proyecto.nombre_proyecto }}</h1>
-                {% if proyecto.estado == 'activo' %}
-                <span class="status-badge status-activo">Activo</span>
-                {% elif proyecto.estado == 'en_pausa' %}
-                <span class="status-badge status-pausa">En pausa</span>
-                {% elif proyecto.estado == 'finalizado' %}
-                <span class="status-badge status-finalizado">Finalizado</span>
-                {% else %}
-                <span class="status-badge status-neutro">{{ proyecto.estado }}</span>
-                {% endif %}
-            </div>
-
-            <div class="project-summary-grid">
-                <div>
-                    <h2 class="detail-label">Descripción</h2>
-                    <p class="detail-text">{{ proyecto.descripcion }}</p>
+        <div class="ui-card">
+            <div class="ui-card-body">
+                <div class="ui-two-col">
+                    <div>
+                        <h2 class="detail-label">Descripción</h2>
+                        <p class="detail-text">{{ proyecto.descripcion }}</p>
+                    </div>
+                    <div>
+                        <h2 class="detail-label">Objetivos</h2>
+                        <p class="detail-text">{{ proyecto.objetivos }}</p>
+                    </div>
                 </div>
-                <div>
-                    <h2 class="detail-label">Objetivos</h2>
-                    <p class="detail-text">{{ proyecto.objetivos }}</p>
-                </div>
-            </div>
 
-            <div class="project-summary-meta">
-                <span><strong>Instructor:</strong> {{ proyecto.instructor_nombre }}</span>
-                <span><strong>Metodología:</strong> {{ proyecto.metodologia_nombre }}</span>
-                <span><strong>Fechas:</strong> {{ proyecto.fecha_inicio }} → {{ proyecto.fecha_fin }}</span>
-                <span><strong>Equipo:</strong>
-                    {% for comp in companeros %}{{ comp.nombre }} {{ comp.apellido }}{% if not loop.last %}, {% endif %}{% endfor %}
-                </span>
+                <dl class="ui-datagrid ui-datagrid-4">
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Instructor</dt>
+                        <dd class="ui-datagrid-content">{{ proyecto.instructor_nombre }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Metodología</dt>
+                        <dd class="ui-datagrid-content">{{ proyecto.metodologia_nombre }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Fechas</dt>
+                        <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio }} → {{ proyecto.fecha_fin }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Equipo</dt>
+                        <dd class="ui-datagrid-content" title="{% for comp in companeros %}{{ comp.nombre }} {{ comp.apellido }}{% if not loop.last %}, {% endif %}{% endfor %}">
+                            {% for comp in companeros %}{{ comp.nombre }} {{ comp.apellido }}{% if not loop.last %}, {% endif %}{% endfor %}
+                        </dd>
+                    </div>
+                </dl>
             </div>
         </div>
     </section>
 
     <!-- Fases y actividades (RF15) -->
     <section class="instructor-section" aria-labelledby="titulo-actividades-aprendiz">
-        <div class="section-header">
-            <h2 id="titulo-actividades-aprendiz" class="section-title">Fases y actividades</h2>
+        <div class="ui-title-row">
+            <h2 id="titulo-actividades-aprendiz" class="review-section-title">Fases y actividades</h2>
+            <span class="ui-card-count">{{ fases|length }}</span>
         </div>
 
         {% if fases %}
         <div class="phases-list">
             {% for fase in fases %}
-            <article class="phase-card">
-                <div class="phase-header">
+            <article class="ui-card">
+                <div class="ui-card-header">
                     <div>
-                        <h3 class="phase-title">{{ fase.nombre }}</h3>
+                        <h3 class="ui-card-title">{{ fase.nombre }}</h3>
                         <p class="phase-desc">{{ fase.descripcion }}</p>
                     </div>
                     <span class="phase-dates">{{ fase.fecha_inicio }} → {{ fase.fecha_fin }}</span>
                 </div>
 
                 {% if fase.actividades %}
-                <div class="table-responsive phase-table-wrap">
-                    <table class="submissions-table">
+                <div class="ui-table-wrap">
+                    <table class="ui-card-table">
                         <thead>
                             <tr>
                                 <th scope="col">Actividad</th>
@@ -89,20 +119,30 @@
                             {% for act in fase.actividades %}
                             <tr>
                                 <td><strong class="activity-name">{{ act.nombre }}</strong></td>
-                                <td>{{ act.fecha_limite }}</td>
+                                <td class="ui-td-muted">{{ act.fecha_limite }}</td>
                                 <td>
                                     {% if act.estado_entrega == 'pendiente' %}
-                                    <span class="entrega-badge status-neutro">Pendiente</span>
+                                    <span class="ui-status ui-status-finalizado">
+                                        <span class="ui-status-dot" aria-hidden="true"></span>Pendiente
+                                    </span>
                                     {% elif act.estado_entrega == 'entregada' %}
-                                    <span class="entrega-badge entrega-entregada">Entregada</span>
+                                    <span class="ui-status ui-status-entregada">
+                                        <span class="ui-status-dot" aria-hidden="true"></span>Entregada
+                                    </span>
                                     {% elif act.estado_entrega == 'en_revision' %}
-                                    <span class="entrega-badge entrega-revision">En revisión</span>
+                                    <span class="ui-status ui-status-revision">
+                                        <span class="ui-status-dot" aria-hidden="true"></span>En revisión
+                                    </span>
                                     {% elif act.estado_entrega == 'requiere_ajustes' %}
-                                    <span class="entrega-badge entrega-ajustes">Requiere ajustes</span>
+                                    <span class="ui-status ui-status-ajustes">
+                                        <span class="ui-status-dot" aria-hidden="true"></span>Requiere ajustes
+                                    </span>
                                     {% elif act.estado_entrega == 'calificada' %}
-                                    <span class="entrega-badge status-activo">Calificada</span>
+                                    <span class="ui-status ui-status-activo">
+                                        <span class="ui-status-dot" aria-hidden="true"></span>Calificada
+                                    </span>
                                     {% else %}
-                                    <span class="entrega-badge status-neutro">Sin asignar</span>
+                                    <span class="ui-status">Sin asignar</span>
                                     {% endif %}
                                 </td>
                                 <td>
@@ -128,14 +168,18 @@
                     </table>
                 </div>
                 {% else %}
-                <p class="phase-empty">Esta fase aún no tiene actividades publicadas.</p>
+                <div class="ui-card-body">
+                    <p class="phase-empty">Esta fase aún no tiene actividades publicadas.</p>
+                </div>
                 {% endif %}
             </article>
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state">
-            <p class="empty-state-text">El instructor aún no ha creado fases para este proyecto.</p>
+        <div class="ui-card">
+            <div class="ui-card-body">
+                <p class="empty-state-text">El instructor aún no ha creado fases para este proyecto.</p>
+            </div>
         </div>
         {% endif %}
     </section>

@@ -17,42 +17,66 @@
 
     <!-- Sección de proyectos formativos -->
     <section id="proyectos" class="instructor-section" aria-labelledby="titulo-proyectos">
-        <div class="section-header">
-            <h1 id="titulo-proyectos" class="section-title">Mis proyectos</h1>
-            <button type="button" id="btnAbrirCrearProyecto" class="btn-instructor-primary">
-                Crear proyecto
-            </button>
+        <div class="ui-page-header">
+            <div>
+                <p class="ui-page-pretitle">Panel del instructor</p>
+                <h1 id="titulo-proyectos" class="ui-page-title">Mis proyectos</h1>
+            </div>
+            <div class="ui-page-actions">
+                <button type="button" id="btnAbrirCrearProyecto" class="btn-instructor-primary">
+                    Crear proyecto
+                </button>
+            </div>
         </div>
 
         {% if proyectos %}
-        <!-- Cuadrícula de tarjetas de proyectos -->
+        <!-- Cuadrícula de tarjetas estructuradas de proyectos -->
         <div class="projects-grid">
             {% for proyecto in proyectos %}
-            <article class="project-card">
-                <div class="project-card-top">
-                    <h2 class="project-title">{{ proyecto.nombre_proyecto }}</h2>
+            <article class="ui-card ui-card-interactive">
+                <div class="ui-card-header">
+                    <h2 class="ui-card-title">{{ proyecto.nombre_proyecto }}</h2>
 
                     {% if proyecto.estado == 'activo' %}
-                    <span class="status-badge status-activo">Activo</span>
+                    <span class="ui-status ui-status-activo">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Activo
+                    </span>
                     {% elif proyecto.estado == 'en_pausa' %}
-                    <span class="status-badge status-pausa">En pausa</span>
+                    <span class="ui-status ui-status-pausa">
+                        <span class="ui-status-dot" aria-hidden="true"></span>En pausa
+                    </span>
                     {% elif proyecto.estado == 'finalizado' %}
-                    <span class="status-badge status-finalizado">Finalizado</span>
+                    <span class="ui-status ui-status-finalizado">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Finalizado
+                    </span>
                     {% else %}
-                    <span class="status-badge status-neutro">{{ proyecto.estado }}</span>
+                    <span class="ui-status">
+                        <span class="ui-status-dot" aria-hidden="true"></span>{{ proyecto.estado }}
+                    </span>
                     {% endif %}
                 </div>
 
-                <p class="project-description">{{ proyecto.descripcion }}</p>
+                <div class="ui-card-body">
+                    <p class="ui-card-text">{{ proyecto.descripcion }}</p>
 
-                <div class="project-meta">
-                    <p class="project-dates"><strong>Inicio:</strong> {{ proyecto.fecha_inicio }} · <strong>Fin:</strong> {{ proyecto.fecha_fin }}</p>
-                    <p class="project-members">
-                        <strong>Aprendices:</strong> {{ proyecto.total_integrantes }}
-                    </p>
+                    <dl class="ui-datagrid">
+                        <div class="ui-datagrid-item">
+                            <dt class="ui-datagrid-title">Inicio</dt>
+                            <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio }}</dd>
+                        </div>
+                        <div class="ui-datagrid-item">
+                            <dt class="ui-datagrid-title">Fin</dt>
+                            <dd class="ui-datagrid-content">{{ proyecto.fecha_fin }}</dd>
+                        </div>
+                        <div class="ui-datagrid-item">
+                            <dt class="ui-datagrid-title">Aprendices</dt>
+                            <dd class="ui-datagrid-content">{{ proyecto.total_integrantes }}</dd>
+                        </div>
+                    </dl>
                 </div>
 
-                <div class="project-card-footer">
+                <div class="ui-card-footer">
+                    <span class="ui-card-meta-note">Proyecto #{{ proyecto.id_proyecto }}</span>
                     <a href="{{ url_for('instructor.ver_proyecto', id_proyecto=proyecto.id_proyecto) }}"
                         class="btn-secondary-action">Abrir</a>
                 </div>
@@ -69,55 +93,71 @@
 
     <!-- Sección de entregas pendientes por revisar -->
     <section id="entregas" class="instructor-section" aria-labelledby="titulo-entregas">
-        <div class="section-header">
-            <h2 id="titulo-entregas" class="section-title">Entregas por revisar</h2>
-        </div>
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h2 id="titulo-entregas" class="ui-card-title">Entregas por revisar</h2>
+                <span class="ui-card-count" aria-label="Total de entregas pendientes">{{ entregas|length }}</span>
+            </div>
 
-        {% if entregas %}
-        <!-- Contenedor desplazable en pantallas pequeñas -->
-        <div class="table-responsive">
-            <table class="submissions-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Aprendiz</th>
-                        <th scope="col">Actividad</th>
-                        <th scope="col">Proyecto</th>
-                        <th scope="col">Fecha de entrega</th>
-                        <th scope="col">Estado</th>
-                        <th scope="col">Acción</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for entrega in entregas %}
-                    <tr>
-                        <td data-label="Aprendiz">{{ entrega.aprendiz_nombre }}</td>
-                        <td data-label="Actividad">{{ entrega.actividad }}</td>
-                        <td data-label="Proyecto">{{ entrega.proyecto }}</td>
-                        <td data-label="Fecha de entrega">{{ entrega.fecha_entrega_real }}</td>
-                        <td data-label="Estado">
-                            {% if entrega.estado == 'entregada' %}
-                            <span class="entrega-badge entrega-entregada">Entregada</span>
-                            {% elif entrega.estado == 'en_revision' %}
-                            <span class="entrega-badge entrega-revision">En revisión</span>
-                            {% else %}
-                            <span class="entrega-badge">{{ entrega.estado }}</span>
-                            {% endif %}
-                        </td>
-                        <td data-label="Acción">
-                            <a href="{{ url_for('instructor.revisar_entrega', id_asignacion=entrega.id_asignacion) }}"
-                                class="btn-table-action">Revisar</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            {% if entregas %}
+            <!-- Tabla integrada dentro de la tarjeta -->
+            <div class="ui-table-wrap">
+                <table class="ui-card-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Aprendiz</th>
+                            <th scope="col">Actividad</th>
+                            <th scope="col">Proyecto</th>
+                            <th scope="col">Fecha de entrega</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entrega in entregas %}
+                        {% set partes_nombre = entrega.aprendiz_nombre.split() %}
+                        {% set iniciales = (partes_nombre[0][0] ~ (partes_nombre[1][0] if partes_nombre|length > 1 else '')) %}
+                        <tr>
+                            <td data-label="Aprendiz">
+                                <div class="ui-user-cell">
+                                    <span class="ui-avatar" aria-hidden="true">{{ iniciales }}</span>
+                                    <span class="ui-user-name">{{ entrega.aprendiz_nombre }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Actividad">{{ entrega.actividad }}</td>
+                            <td data-label="Proyecto">{{ entrega.proyecto }}</td>
+                            <td data-label="Fecha de entrega" class="ui-td-muted">{{ entrega.fecha_entrega_real }}</td>
+                            <td data-label="Estado">
+                                {% if entrega.estado == 'entregada' %}
+                                <span class="ui-status ui-status-entregada">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>Entregada
+                                </span>
+                                {% elif entrega.estado == 'en_revision' %}
+                                <span class="ui-status ui-status-revision">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>En revisión
+                                </span>
+                                {% else %}
+                                <span class="ui-status">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>{{ entrega.estado }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Acción">
+                                <a href="{{ url_for('instructor.revisar_entrega', id_asignacion=entrega.id_asignacion) }}"
+                                    class="btn-table-action">Revisar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <!-- Estado vacío dentro de la tarjeta -->
+            <div class="ui-card-body">
+                <p class="empty-state-text">No tienes entregas pendientes por revisar en este momento.</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <!-- Estado vacío cuando no hay entregas pendientes -->
-        <div class="empty-state">
-            <p class="empty-state-text">No tienes entregas pendientes por revisar en este momento.</p>
-        </div>
-        {% endif %}
     </section>
 </main>
 

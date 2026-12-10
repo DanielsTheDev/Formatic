@@ -14,10 +14,38 @@
         {% endif %}
     {% endwith %}
 
-    <!-- Encabezado del proyecto y gestión de estado (RF13) -->
+    <!-- Encabezado con migas de pan y selector de estado (RF13) -->
     <section class="instructor-section" aria-labelledby="titulo-proyecto">
-        <div class="project-detail-top">
-            <a href="{{ url_for('instructor.panel') }}" class="btn-volver">← Volver al panel</a>
+        <div class="ui-page-header">
+            <div>
+                <nav aria-label="Ruta de navegación">
+                    <ol class="ui-breadcrumb">
+                        <li><a href="{{ url_for('instructor.panel') }}">Panel</a></li>
+                        <li class="ui-breadcrumb-sep" aria-hidden="true">/</li>
+                        <li aria-current="page">{{ proyecto.nombre_proyecto }}</li>
+                    </ol>
+                </nav>
+                <div class="ui-title-row">
+                    <h1 id="titulo-proyecto" class="ui-page-title">{{ proyecto.nombre_proyecto }}</h1>
+                    {% if proyecto.estado == 'activo' %}
+                    <span class="ui-status ui-status-activo">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Activo
+                    </span>
+                    {% elif proyecto.estado == 'en_pausa' %}
+                    <span class="ui-status ui-status-pausa">
+                        <span class="ui-status-dot" aria-hidden="true"></span>En pausa
+                    </span>
+                    {% elif proyecto.estado == 'finalizado' %}
+                    <span class="ui-status ui-status-finalizado">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Finalizado
+                    </span>
+                    {% else %}
+                    <span class="ui-status">
+                        <span class="ui-status-dot" aria-hidden="true"></span>{{ proyecto.estado }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
 
             <form action="{{ url_for('instructor.cambiar_estado_proyecto', id_proyecto=proyecto.id_proyecto) }}"
                 method="POST" class="estado-form">
@@ -31,45 +59,64 @@
             </form>
         </div>
 
-        <div class="project-summary-card">
-            <div class="project-summary-header">
-                <h1 id="titulo-proyecto" class="section-title">{{ proyecto.nombre_proyecto }}</h1>
-                {% if proyecto.estado == 'activo' %}
-                <span class="status-badge status-activo">Activo</span>
-                {% elif proyecto.estado == 'en_pausa' %}
-                <span class="status-badge status-pausa">En pausa</span>
-                {% elif proyecto.estado == 'finalizado' %}
-                <span class="status-badge status-finalizado">Finalizado</span>
-                {% else %}
-                <span class="status-badge status-neutro">{{ proyecto.estado }}</span>
-                {% endif %}
-            </div>
-
-            <div class="project-summary-grid">
-                <div>
-                    <h2 class="detail-label">Descripción</h2>
-                    <p class="detail-text">{{ proyecto.descripcion }}</p>
+        <!-- Tarjeta de resumen con DataGrid -->
+        <div class="ui-card">
+            <div class="ui-card-body">
+                <div class="ui-two-col">
+                    <div>
+                        <h2 class="detail-label">Descripción</h2>
+                        <p class="detail-text">{{ proyecto.descripcion }}</p>
+                    </div>
+                    <div>
+                        <h2 class="detail-label">Objetivos</h2>
+                        <p class="detail-text">{{ proyecto.objetivos }}</p>
+                    </div>
                 </div>
-                <div>
-                    <h2 class="detail-label">Objetivos</h2>
-                    <p class="detail-text">{{ proyecto.objetivos }}</p>
-                </div>
-            </div>
 
-            <div class="project-summary-meta">
-                <span><strong>Metodología:</strong> {{ proyecto.metodologia_nombre }}</span>
-                <span><strong>Inicio:</strong> {{ proyecto.fecha_inicio }}</span>
-                <span><strong>Fin:</strong> {{ proyecto.fecha_fin }}</span>
-                <span><strong>Integrantes activos:</strong> {{ integrantes|length }}</span>
+                <dl class="ui-datagrid ui-datagrid-4">
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Metodología</dt>
+                        <dd class="ui-datagrid-content">{{ proyecto.metodologia_nombre }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Inicio</dt>
+                        <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Fin</dt>
+                        <dd class="ui-datagrid-content">{{ proyecto.fecha_fin }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Integrantes activos</dt>
+                        <dd class="ui-datagrid-content">{{ integrantes|length }}</dd>
+                    </div>
+                </dl>
             </div>
         </div>
     </section>
 
-    <!-- Sección de fases y actividades (RF07) -->
-    <section id="fases" class="instructor-section" aria-labelledby="titulo-fases">
-        <div class="section-header">
-            <h2 id="titulo-fases" class="section-title">Fases y actividades</h2>
-            <div class="section-actions">
+    <!-- Pestañas principales: Fases y actividades / Integrantes -->
+    <div class="instructor-section" data-tabs>
+        <div class="ui-tabs-bar">
+            <div class="ui-tabs-nav" role="tablist" aria-label="Secciones del proyecto">
+                <button type="button" class="ui-tab-btn activa" role="tab" aria-selected="true"
+                    data-tab-target="fases">
+                    <span>Fases y actividades</span>
+                    <span class="ui-card-count">{{ fases|length }}</span>
+                </button>
+                <button type="button" class="ui-tab-btn" role="tab" aria-selected="false"
+                    data-tab-target="integrantes">
+                    <span>Integrantes</span>
+                    <span class="ui-card-count">{{ integrantes|length }}</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Pestaña 1: Fases y actividades (RF07) -->
+        <section id="fases" class="ui-tab-panel" role="tabpanel" data-tab-panel="fases"
+            aria-labelledby="titulo-fases">
+            <div class="ui-tab-toolbar">
+                <h2 id="titulo-fases" hidden>Fases y actividades</h2>
                 <button type="button" class="btn-cancelar" data-abrir-modal="modalNuevaFase">
                     Nueva fase
                 </button>
@@ -78,102 +125,117 @@
                     Nueva actividad
                 </button>
             </div>
-        </div>
 
-        {% if fases %}
-        <div class="phases-list">
-            {% for fase in fases %}
-            <article class="phase-card">
-                <div class="phase-header">
-                    <div>
-                        <h3 class="phase-title">{{ fase.nombre }}</h3>
-                        <p class="phase-desc">{{ fase.descripcion }}</p>
+            {% if fases %}
+            <div class="phases-list">
+                {% for fase in fases %}
+                <article class="ui-card">
+                    <div class="ui-card-header">
+                        <div>
+                            <h3 class="ui-card-title">{{ fase.nombre }}</h3>
+                            <p class="phase-desc">{{ fase.descripcion }}</p>
+                        </div>
+                        <span class="phase-dates">{{ fase.fecha_inicio }} → {{ fase.fecha_fin }}</span>
                     </div>
-                    <span class="phase-dates">{{ fase.fecha_inicio }} → {{ fase.fecha_fin }}</span>
-                </div>
 
-                {% if fase.actividades %}
-                <div class="table-responsive phase-table-wrap">
-                    <table class="submissions-table">
+                    {% if fase.actividades %}
+                    <div class="ui-table-wrap">
+                        <table class="ui-card-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Actividad</th>
+                                    <th scope="col">Criterios de evaluación</th>
+                                    <th scope="col">Fecha límite</th>
+                                    <th scope="col">Entregas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for act in fase.actividades %}
+                                <tr>
+                                    <td><strong class="activity-name">{{ act.nombre }}</strong></td>
+                                    <td>{{ act.criterios_evaluacion }}</td>
+                                    <td class="ui-td-muted">{{ act.fecha_limite }}</td>
+                                    <td>
+                                        <span class="ui-card-count">
+                                            {{ act.total_entregadas }} / {{ act.total_asignaciones }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="ui-card-body">
+                        <p class="phase-empty">Esta fase aún no tiene actividades registradas.</p>
+                    </div>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p class="empty-state-text">Este proyecto aún no tiene fases. Crea la primera fase para poder agregar actividades.</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Pestaña 2: Integrantes del proyecto (RF06) -->
+        <section id="integrantes" class="ui-tab-panel" role="tabpanel" data-tab-panel="integrantes"
+            aria-labelledby="titulo-integrantes" hidden>
+            <div class="ui-tab-toolbar">
+                <h2 id="titulo-integrantes" hidden>Integrantes</h2>
+                <button type="button" class="btn-instructor-primary" data-abrir-modal="modalAgregarAprendices">
+                    Agregar aprendices
+                </button>
+            </div>
+
+            <div class="ui-card">
+                {% if integrantes %}
+                <div class="ui-table-wrap">
+                    <table class="ui-card-table">
                         <thead>
                             <tr>
-                                <th scope="col">Actividad</th>
-                                <th scope="col">Criterios de evaluación</th>
-                                <th scope="col">Fecha límite</th>
-                                <th scope="col">Entregas</th>
+                                <th scope="col">Aprendiz</th>
+                                <th scope="col">Documento</th>
+                                <th scope="col">Correo</th>
+                                <th scope="col">Fecha de asignación</th>
+                                <th scope="col">Acción</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for act in fase.actividades %}
+                            {% for integrante in integrantes %}
+                            {% set iniciales = (integrante.nombre[0] if integrante.nombre else '') ~ (integrante.apellido[0] if integrante.apellido else '') %}
                             <tr>
-                                <td><strong class="activity-name">{{ act.nombre }}</strong></td>
-                                <td>{{ act.criterios_evaluacion }}</td>
-                                <td>{{ act.fecha_limite }}</td>
-                                <td>{{ act.total_entregadas }} / {{ act.total_asignaciones }}</td>
+                                <td>
+                                    <div class="ui-user-cell">
+                                        <span class="ui-avatar" aria-hidden="true">{{ iniciales }}</span>
+                                        <span class="ui-user-name">{{ integrante.nombre }} {{ integrante.apellido }}</span>
+                                    </div>
+                                </td>
+                                <td class="ui-td-muted">{{ integrante.n_documento }}</td>
+                                <td>{{ integrante.correo }}</td>
+                                <td class="ui-td-muted">{{ integrante.fecha_asignacion }}</td>
+                                <td>
+                                    <form action="{{ url_for('instructor.retirar_integrante', id_proyecto=proyecto.id_proyecto, id_integrante=integrante.id_integrante) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('¿Retirar a {{ integrante.nombre }} {{ integrante.apellido }} de este proyecto?');">
+                                        <button type="submit" class="btn-danger-outline">Retirar</button>
+                                    </form>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
                 {% else %}
-                <p class="phase-empty">Esta fase aún no tiene actividades registradas.</p>
+                <div class="ui-card-body">
+                    <p class="empty-state-text">Aún no hay aprendices asignados a este proyecto.</p>
+                </div>
                 {% endif %}
-            </article>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="empty-state">
-            <p class="empty-state-text">Este proyecto aún no tiene fases. Crea la primera fase para poder agregar actividades.</p>
-        </div>
-        {% endif %}
-    </section>
-
-    <!-- Sección de integrantes del proyecto (RF06) -->
-    <section id="integrantes" class="instructor-section" aria-labelledby="titulo-integrantes">
-        <div class="section-header">
-            <h2 id="titulo-integrantes" class="section-title">Integrantes</h2>
-            <button type="button" class="btn-instructor-primary" data-abrir-modal="modalAgregarAprendices">
-                Agregar aprendices
-            </button>
-        </div>
-
-        {% if integrantes %}
-        <div class="table-responsive">
-            <table class="submissions-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Aprendiz</th>
-                        <th scope="col">Documento</th>
-                        <th scope="col">Correo</th>
-                        <th scope="col">Fecha de asignación</th>
-                        <th scope="col">Acción</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for integrante in integrantes %}
-                    <tr>
-                        <td>{{ integrante.nombre }} {{ integrante.apellido }}</td>
-                        <td>{{ integrante.n_documento }}</td>
-                        <td>{{ integrante.correo }}</td>
-                        <td>{{ integrante.fecha_asignacion }}</td>
-                        <td>
-                            <form action="{{ url_for('instructor.retirar_integrante', id_proyecto=proyecto.id_proyecto, id_integrante=integrante.id_integrante) }}"
-                                method="POST"
-                                onsubmit="return confirm('¿Retirar a {{ integrante.nombre }} {{ integrante.apellido }} de este proyecto?');">
-                                <button type="submit" class="btn-danger-outline">Retirar</button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
-        <div class="empty-state">
-            <p class="empty-state-text">Aún no hay aprendices asignados a este proyecto.</p>
-        </div>
-        {% endif %}
-    </section>
+            </div>
+        </section>
+    </div>
 </main>
 
 <!-- Modal 1: Nueva fase -->
@@ -334,5 +396,6 @@
     </div>
 </div>
 
+<script src="{{ url_for('static', filename='js/tabs.js') }}"></script>
 <script src="{{ url_for('static', filename='js/proyecto.js') }}"></script>
 {% endblock %}

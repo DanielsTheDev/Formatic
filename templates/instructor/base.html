@@ -10,20 +10,22 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <title>{% block titulo %}FormaTIC{% endblock %}</title>
-    <!-- Hojas de estilo globales, del panel y de la barra lateral -->
+    <!-- Hojas de estilo globales, del panel, componentes y barra lateral -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/instructor.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/componentes.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
 </head>
 
 <body class="instructor-layout">
     {% include "partials/loader.html" %}
     <!-- Barra superior visible solo en móvil (< 768px) -->
-    <header class="mobile-topbar no-print">
+    <header class="mobile-topbar mobile-topbar-instructor no-print">
         <a href="{{ url_for('instructor.panel') }}" class="mobile-brand">
             <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo de FormaTIC"
                 class="sidebar-logo-img">
             <span class="sidebar-logo-text">Forma<span class="sidebar-logo-highlight">TIC</span></span>
+            <span class="sidebar-role-tag role-instructor">Instructor</span>
         </a>
         <button type="button" class="mobile-menu-btn" id="btnAbrirMenu" aria-label="Abrir menú"
             aria-controls="sidebarMenu" aria-expanded="false">
@@ -34,38 +36,57 @@
     <div class="sidebar-overlay no-print" id="sidebarOverlay" hidden></div>
 
     <!-- Barra lateral fija en escritorio y deslizable en móvil -->
-    <aside class="sidebar" id="sidebarMenu" aria-label="Barra lateral del instructor">
+    {% set ini_ins = (instructor.nombre[0] if instructor.nombre else '') ~ (instructor.apellido[0] if instructor.apellido else '') %}
+    <aside class="sidebar sidebar-instructor" id="sidebarMenu" aria-label="Barra lateral del instructor">
         <div class="sidebar-header-row">
-            <div class="sidebar-brand">
+            <a href="{{ url_for('instructor.panel') }}" class="sidebar-brand">
                 <img src="{{ url_for('static', filename='img/logo-formatic.png') }}" alt="Logo de FormaTIC"
                     class="sidebar-logo-img">
                 <span class="sidebar-logo-text">Forma<span class="sidebar-logo-highlight">TIC</span></span>
-            </div>
+            </a>
             <button type="button" class="sidebar-close-btn" id="btnCerrarMenu" aria-label="Cerrar menú">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
 
+        <!-- Perfil con avatar de iniciales y etiqueta clara de rol -->
         <div class="sidebar-profile">
-            <i class="fa-solid fa-user sidebar-profile-icon"></i>
-            <p class="sidebar-fullname">{{ instructor.nombre }} {{ instructor.apellido }}</p>
+            <span class="sidebar-avatar sidebar-avatar-instructor" aria-hidden="true">{{ ini_ins or 'IN' }}</span>
+            <div class="sidebar-profile-meta">
+                <p class="sidebar-fullname">{{ instructor.nombre }} {{ instructor.apellido }}</p>
+                <span class="sidebar-role-tag role-instructor">Instructor</span>
+            </div>
         </div>
 
-        <!-- Menú principal de navegación -->
+        <!-- Menú principal: cada enlace lleva a una vista propia -->
         <nav class="sidebar-nav" aria-label="Menú del instructor">
+            <span class="sidebar-section-label">Navegación</span>
+
             <a href="{{ url_for('instructor.panel') }}"
-                class="sidebar-link {% if pagina_activa == 'inicio' %}activo{% endif %}">Inicio</a>
-            <a href="{{ url_for('instructor.panel') }}#proyectos"
-                class="sidebar-link {% if pagina_activa == 'proyectos' %}activo{% endif %}">Mis proyectos</a>
-            <a href="{{ url_for('instructor.panel') }}#entregas"
-                class="sidebar-link {% if pagina_activa == 'entregas' %}activo{% endif %}">Entregas por revisar</a>
+                class="sidebar-link {% if pagina_activa in ('inicio', 'proyectos') %}activo{% endif %}">
+                <i class="fa-solid fa-folder-open sidebar-link-icon" aria-hidden="true"></i>
+                <span>Proyectos</span>
+            </a>
+
+            <a href="{{ url_for('instructor.entregas_pendientes') }}"
+                class="sidebar-link {% if pagina_activa == 'entregas' %}activo{% endif %}">
+                <i class="fa-solid fa-inbox sidebar-link-icon" aria-hidden="true"></i>
+                <span>Entregas por revisar</span>
+            </a>
+
             <a href="{{ url_for('reportes.inicio') }}"
-                class="sidebar-link {% if pagina_activa == 'reportes' %}activo{% endif %}">Reportes</a>
+                class="sidebar-link {% if pagina_activa == 'reportes' %}activo{% endif %}">
+                <i class="fa-solid fa-chart-column sidebar-link-icon" aria-hidden="true"></i>
+                <span>Reportes</span>
+            </a>
         </nav>
 
         <!-- Acciones al final de la barra lateral -->
         <div class="sidebar-footer">
-            <a href="{{ url_for('auth.logout') }}" class="sidebar-logout">Cerrar sesión</a>
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-logout">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                <span>Cerrar sesión</span>
+            </a>
         </div>
     </aside>
 

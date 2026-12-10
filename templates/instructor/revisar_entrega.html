@@ -14,208 +14,261 @@
         {% endif %}
     {% endwith %}
 
-    <!-- Barra superior de navegación -->
+    <!-- Encabezado con migas de pan y acciones -->
+    {% set ini_ap = (entrega.aprendiz_nombre[0] if entrega.aprendiz_nombre else '') ~ (entrega.aprendiz_apellido[0] if entrega.aprendiz_apellido else '') %}
     <section class="instructor-section" aria-labelledby="titulo-entrega">
-        <div class="project-detail-top">
-            <a href="{{ url_for('instructor.panel') }}" class="btn-volver">← Volver al panel</a>
-            <a href="{{ url_for('instructor.ver_proyecto', id_proyecto=entrega.id_proyecto) }}" class="btn-volver">
-                Ver proyecto
-            </a>
+        <div class="ui-page-header">
+            <div>
+                <nav aria-label="Ruta de navegación">
+                    <ol class="ui-breadcrumb">
+                        <li><a href="{{ url_for('instructor.entregas_pendientes') }}">Entregas</a></li>
+                        <li class="ui-breadcrumb-sep" aria-hidden="true">/</li>
+                        <li><a href="{{ url_for('instructor.ver_proyecto', id_proyecto=entrega.id_proyecto) }}">{{ entrega.nombre_proyecto }}</a></li>
+                        <li class="ui-breadcrumb-sep" aria-hidden="true">/</li>
+                        <li aria-current="page">{{ entrega.fase_nombre }}</li>
+                    </ol>
+                </nav>
+                <div class="ui-title-row">
+                    <h1 id="titulo-entrega" class="ui-page-title">{{ entrega.actividad_nombre }}</h1>
+                    {% if entrega.estado == 'entregada' %}
+                    <span class="ui-status ui-status-entregada">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Entregada
+                    </span>
+                    {% elif entrega.estado == 'en_revision' %}
+                    <span class="ui-status ui-status-revision">
+                        <span class="ui-status-dot" aria-hidden="true"></span>En revisión
+                    </span>
+                    {% elif entrega.estado == 'requiere_ajustes' %}
+                    <span class="ui-status ui-status-ajustes">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Requiere ajustes
+                    </span>
+                    {% elif entrega.estado == 'calificada' %}
+                    <span class="ui-status ui-status-activo">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Calificada
+                    </span>
+                    {% else %}
+                    <span class="ui-status">
+                        <span class="ui-status-dot" aria-hidden="true"></span>{{ entrega.estado }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="ui-page-actions">
+                <a href="{{ url_for('instructor.ver_proyecto', id_proyecto=entrega.id_proyecto) }}" class="btn-volver">
+                    Ver proyecto
+                </a>
+            </div>
         </div>
 
-        <!-- Resumen de la actividad y del aprendiz -->
-        <div class="project-summary-card">
-            <div class="project-summary-header">
-                <div>
-                    <h1 id="titulo-entrega" class="section-title">{{ entrega.actividad_nombre }}</h1>
-                    <p class="section-subtitle">
-                        {{ entrega.nombre_proyecto }} · {{ entrega.fase_nombre }}
-                    </p>
+        <!-- Resumen de la actividad y del aprendiz con DataGrid -->
+        <div class="ui-card">
+            <div class="ui-card-body">
+                <div class="ui-two-col">
+                    <div>
+                        <h2 class="detail-label">Descripción de la actividad</h2>
+                        <p class="detail-text">{{ entrega.actividad_descripcion }}</p>
+                    </div>
+                    <div>
+                        <h2 class="detail-label">Criterios de evaluación</h2>
+                        <p class="detail-text">{{ entrega.criterios_evaluacion }}</p>
+                    </div>
                 </div>
 
-                {% if entrega.estado == 'entregada' %}
-                <span class="entrega-badge entrega-entregada">Entregada</span>
-                {% elif entrega.estado == 'en_revision' %}
-                <span class="entrega-badge entrega-revision">En revisión</span>
-                {% elif entrega.estado == 'requiere_ajustes' %}
-                <span class="entrega-badge entrega-ajustes">Requiere ajustes</span>
-                {% elif entrega.estado == 'calificada' %}
-                <span class="entrega-badge status-activo">Calificada</span>
-                {% else %}
-                <span class="entrega-badge status-neutro">{{ entrega.estado }}</span>
-                {% endif %}
-            </div>
-
-            <div class="project-summary-grid">
-                <div>
-                    <h2 class="detail-label">Descripción de la actividad</h2>
-                    <p class="detail-text">{{ entrega.actividad_descripcion }}</p>
-                </div>
-                <div>
-                    <h2 class="detail-label">Criterios de evaluación</h2>
-                    <p class="detail-text">{{ entrega.criterios_evaluacion }}</p>
-                </div>
-            </div>
-
-            <div class="project-summary-meta">
-                <span><strong>Aprendiz:</strong> {{ entrega.aprendiz_nombre }} {{ entrega.aprendiz_apellido }}</span>
-                <span><strong>Documento:</strong> {{ entrega.n_documento }}</span>
-                <span><strong>Fecha límite:</strong> {{ entrega.fecha_limite }}</span>
-                {% if entrega.fecha_entrega_real %}
-                <span><strong>Último envío:</strong> {{ entrega.fecha_entrega_real }}</span>
-                {% endif %}
+                <dl class="ui-datagrid ui-datagrid-4">
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Aprendiz</dt>
+                        <dd class="ui-datagrid-content">
+                            <span class="ui-user-cell">
+                                <span class="ui-avatar" aria-hidden="true">{{ ini_ap }}</span>
+                                <span>{{ entrega.aprendiz_nombre }} {{ entrega.aprendiz_apellido }}</span>
+                            </span>
+                        </dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Documento</dt>
+                        <dd class="ui-datagrid-content">{{ entrega.n_documento }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Fecha límite</dt>
+                        <dd class="ui-datagrid-content">{{ entrega.fecha_limite }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Último envío</dt>
+                        <dd class="ui-datagrid-content">{{ entrega.fecha_entrega_real or 'Sin envío' }}</dd>
+                    </div>
+                </dl>
             </div>
         </div>
     </section>
 
-    <!-- Cuerpo en 2 columnas: versiones/evidencias a la izquierda, evaluación a la derecha -->
+    <!-- Cuerpo en 2 columnas: timeline de versiones a la izquierda, evaluación a la derecha -->
     <section class="review-layout" aria-label="Revisión y evaluación de entrega">
-        <!-- Columna izquierda: historial de versiones -->
+        <!-- Columna izquierda: historial de versiones en Timeline -->
         <div class="review-column">
-            <h2 class="review-section-title">Historial de versiones ({{ versiones|length }})</h2>
+            <div class="ui-title-row">
+                <h2 class="review-section-title">Historial de versiones</h2>
+                <span class="ui-card-count">{{ versiones|length }}</span>
+            </div>
 
             {% if versiones %}
-            <div class="versions-list">
+            <ol class="ui-timeline">
                 {% for version in versiones %}
-                <article class="version-card">
-                    <div class="version-header">
-                        <h3 class="version-title">Versión {{ version.numero_version }}</h3>
-                        <span class="phase-dates">{{ version.fecha_envio }}</span>
-                    </div>
+                <li class="ui-timeline-item">
+                    <span class="ui-timeline-badge" aria-hidden="true">v{{ version.numero_version }}</span>
 
-                    {% if version.comentario %}
-                    <p class="version-comment">{{ version.comentario }}</p>
-                    {% endif %}
+                    <article class="ui-card">
+                        <div class="ui-card-header">
+                            <h3 class="ui-card-title">Versión {{ version.numero_version }}</h3>
+                            <span class="phase-dates">{{ version.fecha_envio }}</span>
+                        </div>
 
-                    <div class="evidence-block">
-                        <p class="detail-label">Evidencias adjuntas</p>
-                        {% if version.evidencias %}
-                        <ul class="evidence-list">
-                            {% for ev in version.evidencias %}
-                            <li class="evidence-item">
-                                <span class="evidence-type">{{ ev.tipo|capitalize }}</span>
-                                {% if ev.tipo == 'enlace' %}
-                                <a href="{{ ev.ruta_o_url }}" target="_blank" rel="noopener noreferrer"
-                                    class="evidence-link">
-                                    {{ ev.nombre_original or ev.ruta_o_url }}
-                                </a>
+                        <div class="ui-card-body">
+                            {% if version.comentario %}
+                            <p class="version-comment">{{ version.comentario }}</p>
+                            {% endif %}
+
+                            <div class="evidence-block">
+                                <p class="detail-label">Evidencias adjuntas</p>
+                                {% if version.evidencias %}
+                                <ul class="evidence-list">
+                                    {% for ev in version.evidencias %}
+                                    <li class="evidence-item">
+                                        <span class="evidence-type">{{ ev.tipo|capitalize }}</span>
+                                        {% if ev.tipo == 'enlace' %}
+                                        <a href="{{ ev.ruta_o_url }}" target="_blank" rel="noopener noreferrer"
+                                            class="evidence-link">
+                                            {{ ev.nombre_original or ev.ruta_o_url }}
+                                        </a>
+                                        {% else %}
+                                        <a href="{{ url_for('aprendiz.descargar_evidencia', id_evidencia=ev.id_evidencia) }}"
+                                            class="evidence-link">
+                                            {{ ev.nombre_original or ev.ruta_o_url }}
+                                        </a>
+                                        {% endif %}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
                                 {% else %}
-                                <a href="{{ url_for('aprendiz.descargar_evidencia', id_evidencia=ev.id_evidencia) }}"
-                                    class="evidence-link">
-                                    {{ ev.nombre_original or ev.ruta_o_url }}
-                                </a>
+                                <p class="detail-text">Sin evidencias registradas en esta versión.</p>
                                 {% endif %}
-                            </li>
-                            {% endfor %}
-                        </ul>
-                        {% else %}
-                        <p class="detail-text">Sin evidencias registradas en esta versión.</p>
-                        {% endif %}
-                    </div>
-
-                    {% if version.retroalimentaciones %}
-                    <div class="feedback-history">
-                        <p class="detail-label">Retroalimentación enviada</p>
-                        {% for retro in version.retroalimentaciones %}
-                        <div class="feedback-item">
-                            <div class="feedback-meta">
-                                <strong>{{ retro.instructor_nombre }}</strong>
-                                <span>{{ retro.fecha }}</span>
                             </div>
-                            <p class="feedback-text">{{ retro.comentario }}</p>
-                            {% if retro.solicita_nueva_version %}
-                            <span class="feedback-flag">Se solicitó nueva versión</span>
+
+                            {% if version.retroalimentaciones %}
+                            <div class="feedback-history">
+                                <p class="detail-label">Retroalimentación enviada</p>
+                                {% for retro in version.retroalimentaciones %}
+                                <div class="feedback-item">
+                                    <div class="feedback-meta">
+                                        <strong>{{ retro.instructor_nombre }}</strong>
+                                        <span>{{ retro.fecha }}</span>
+                                    </div>
+                                    <p class="feedback-text">{{ retro.comentario }}</p>
+                                    {% if retro.solicita_nueva_version %}
+                                    <span class="feedback-flag">Se solicitó nueva versión</span>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
                             {% endif %}
                         </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </article>
+                    </article>
+                </li>
                 {% endfor %}
-            </div>
+            </ol>
             {% else %}
-            <div class="empty-state">
-                <p class="empty-state-text">El aprendiz aún no ha subido ninguna versión para esta actividad.</p>
+            <div class="ui-card">
+                <div class="ui-card-body">
+                    <p class="empty-state-text">El aprendiz aún no ha subido ninguna versión para esta actividad.</p>
+                </div>
             </div>
             {% endif %}
         </div>
 
-        <!-- Columna derecha: formularios de retroalimentación y calificación -->
+        <!-- Columna derecha: tarjetas de retroalimentación y calificación -->
         <aside class="review-sidebar">
             <!-- Tarjeta 1: Retroalimentación (RF10, RF11) -->
-            <div class="review-action-card">
-                <h2 class="review-card-title">Retroalimentación</h2>
+            <div class="ui-card">
+                <div class="ui-card-header">
+                    <h2 class="ui-card-title">Retroalimentación</h2>
+                </div>
 
-                {% if versiones %}
-                <form action="{{ url_for('instructor.retroalimentar_entrega', id_asignacion=entrega.id_asignacion) }}"
-                    method="POST" class="review-form">
-                    <div class="form-field">
-                        <label for="id_version">Versión revisada</label>
-                        <select id="id_version" name="id_version" required>
-                            {% for version in versiones %}
-                            <option value="{{ version.id_version }}">
-                                Versión {{ version.numero_version }} ({{ version.fecha_envio }})
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
+                <div class="ui-card-body">
+                    {% if versiones %}
+                    <form action="{{ url_for('instructor.retroalimentar_entrega', id_asignacion=entrega.id_asignacion) }}"
+                        method="POST" class="review-form">
+                        <div class="form-field">
+                            <label for="id_version">Versión revisada</label>
+                            <select id="id_version" name="id_version" required>
+                                {% for version in versiones %}
+                                <option value="{{ version.id_version }}">
+                                    Versión {{ version.numero_version }} ({{ version.fecha_envio }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-                    <div class="form-field">
-                        <label for="comentario_retro">Observaciones y recomendaciones</label>
-                        <textarea id="comentario_retro" name="comentario" rows="3" maxlength="500" required
-                            placeholder="Escribe tus comentarios constructivos sobre esta entrega..."></textarea>
-                    </div>
+                        <div class="form-field">
+                            <label for="comentario_retro">Observaciones y recomendaciones</label>
+                            <textarea id="comentario_retro" name="comentario" rows="3" maxlength="500" required
+                                placeholder="Escribe tus comentarios constructivos sobre esta entrega..."></textarea>
+                        </div>
 
-                    <label class="checkbox-inline">
-                        <input type="checkbox" name="solicita_nueva_version" value="1">
-                        <span>Solicitar nueva versión</span>
-                    </label>
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="solicita_nueva_version" value="1">
+                            <span>Solicitar nueva versión</span>
+                        </label>
 
-                    <button type="submit" class="btn-compact-secondary btn-full">
-                        Enviar retroalimentación
-                    </button>
-                </form>
-                {% else %}
-                <p class="detail-text">Disponible cuando el aprendiz suba al menos una versión.</p>
-                {% endif %}
+                        <button type="submit" class="btn-compact-secondary btn-full">
+                            Enviar retroalimentación
+                        </button>
+                    </form>
+                    {% else %}
+                    <p class="detail-text">Disponible cuando el aprendiz suba al menos una versión.</p>
+                    {% endif %}
+                </div>
             </div>
 
             <!-- Tarjeta 2: Calificación (RF09) -->
-            <div class="review-action-card">
-                <h2 class="review-card-title">Calificar</h2>
-
-                {% if calificacion %}
-                <div class="current-grade-box">
-                    <span class="current-grade-num">{{ "%.2f"|format(calificacion.calificacion) }}</span>
-                    <div>
-                        <strong class="current-grade-label">{{ calificacion.estado|capitalize }}</strong>
-                        <p class="current-grade-date">Calificada el {{ calificacion.fecha }}</p>
-                    </div>
+            <div class="ui-card">
+                <div class="ui-card-header">
+                    <h2 class="ui-card-title">Calificar</h2>
                 </div>
-                {% endif %}
 
-                <form action="{{ url_for('instructor.calificar_entrega', id_asignacion=entrega.id_asignacion) }}"
-                    method="POST" class="review-form">
-                    <div class="form-field">
-                        <div class="aprendices-header">
-                            <label for="calificacion">Nota (0.00 - 5.00)</label>
-                            <span class="grade-preview" id="conceptoPreview"></span>
+                <div class="ui-card-body">
+                    {% if calificacion %}
+                    <div class="current-grade-box">
+                        <span class="current-grade-num">{{ "%.2f"|format(calificacion.calificacion) }}</span>
+                        <div>
+                            <strong class="current-grade-label">{{ calificacion.estado|capitalize }}</strong>
+                            <p class="current-grade-date">Calificada el {{ calificacion.fecha }}</p>
                         </div>
-                        <input type="number" id="calificacion" name="calificacion" min="0" max="5" step="0.01"
-                            required placeholder="Ej. 4.60"
-                            value="{{ '%.2f'|format(calificacion.calificacion) if calificacion else '' }}">
                     </div>
+                    {% endif %}
 
-                    <div class="form-field">
-                        <label for="observacion_final">Observación final (opcional)</label>
-                        <textarea id="observacion_final" name="observacion_final" rows="2" maxlength="255"
-                            placeholder="Resumen de la evaluación final...">{{ calificacion.observacion_final if calificacion and calificacion.observacion_final else '' }}</textarea>
-                    </div>
+                    <form action="{{ url_for('instructor.calificar_entrega', id_asignacion=entrega.id_asignacion) }}"
+                        method="POST" class="review-form">
+                        <div class="form-field">
+                            <div class="aprendices-header">
+                                <label for="calificacion">Nota (0.00 - 5.00)</label>
+                                <span class="grade-preview" id="conceptoPreview"></span>
+                            </div>
+                            <input type="number" id="calificacion" name="calificacion" min="0" max="5" step="0.01"
+                                required placeholder="Ej. 4.60"
+                                value="{{ '%.2f'|format(calificacion.calificacion) if calificacion else '' }}">
+                        </div>
 
-                    <button type="submit" class="btn-instructor-primary btn-full">
-                        {% if calificacion %}Actualizar calificación{% else %}Guardar calificación{% endif %}
-                    </button>
-                </form>
+                        <div class="form-field">
+                            <label for="observacion_final">Observación final (opcional)</label>
+                            <textarea id="observacion_final" name="observacion_final" rows="2" maxlength="255"
+                                placeholder="Resumen de la evaluación final...">{{ calificacion.observacion_final if calificacion and calificacion.observacion_final else '' }}</textarea>
+                        </div>
+
+                        <button type="submit" class="btn-instructor-primary btn-full">
+                            {% if calificacion %}Actualizar calificación{% else %}Guardar calificación{% endif %}
+                        </button>
+                    </form>
+                </div>
             </div>
         </aside>
     </section>

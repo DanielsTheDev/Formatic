@@ -5,9 +5,34 @@
 {% block contenido %}
 <main class="instructor-main">
     <section class="instructor-section" aria-labelledby="titulo-reporte-proyecto">
-        <div class="project-detail-top no-print">
-            <a href="{{ url_for('reportes.inicio') }}" class="btn-volver">← Volver a reportes</a>
-            <div class="section-actions">
+        <div class="ui-page-header">
+            <div>
+                <nav class="no-print" aria-label="Ruta de navegación">
+                    <ol class="ui-breadcrumb">
+                        <li><a href="{{ url_for('reportes.inicio') }}">Reportes</a></li>
+                        <li class="ui-breadcrumb-sep" aria-hidden="true">/</li>
+                        <li aria-current="page">{{ proyecto.nombre_proyecto }}</li>
+                    </ol>
+                </nav>
+                <div class="ui-title-row">
+                    <h1 id="titulo-reporte-proyecto" class="ui-page-title">{{ proyecto.nombre_proyecto }}</h1>
+                    {% if proyecto.estado == 'activo' %}
+                    <span class="ui-status ui-status-activo">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Activo
+                    </span>
+                    {% elif proyecto.estado == 'en_pausa' %}
+                    <span class="ui-status ui-status-pausa">
+                        <span class="ui-status-dot" aria-hidden="true"></span>En pausa
+                    </span>
+                    {% elif proyecto.estado == 'finalizado' %}
+                    <span class="ui-status ui-status-finalizado">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Finalizado
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="ui-page-actions no-print">
                 <a href="{{ url_for('reportes.exportar_csv', id_proyecto=proyecto.id_proyecto) }}"
                     class="btn-cancelar">Descargar CSV</a>
                 <button type="button" class="btn-instructor-primary" onclick="window.print()">
@@ -16,126 +41,142 @@
             </div>
         </div>
 
-        <div class="project-summary-card">
-            <div class="project-summary-header">
-                <div>
-                    <h1 id="titulo-reporte-proyecto" class="section-title">{{ proyecto.nombre_proyecto }}</h1>
-                    <p class="section-subtitle">Reporte de avance · Generado el {{ fecha_generacion }}</p>
-                </div>
-                {% if proyecto.estado == 'activo' %}
-                <span class="status-badge status-activo">Activo</span>
-                {% elif proyecto.estado == 'en_pausa' %}
-                <span class="status-badge status-pausa">En pausa</span>
-                {% elif proyecto.estado == 'finalizado' %}
-                <span class="status-badge status-finalizado">Finalizado</span>
-                {% endif %}
+        <!-- Resumen general del reporte con DataGrid -->
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h2 class="ui-card-title">Resumen del proyecto</h2>
+                <span class="ui-card-meta-note">Generado el {{ fecha_generacion }}</span>
             </div>
-
-            <div class="project-summary-meta">
-                <span><strong>Instructor:</strong> {{ instructor.nombre }} {{ instructor.apellido }}</span>
-                <span><strong>Metodología:</strong> {{ proyecto.metodologia_nombre }}</span>
-                <span><strong>Fechas:</strong> {{ proyecto.fecha_inicio }} → {{ proyecto.fecha_fin }}</span>
-                <span><strong>Avance global:</strong> {{ avance_global }}%</span>
-                <span><strong>Promedio general:</strong>
-                    {% if promedio_general is not none %}{{ "%.2f"|format(promedio_general) }}{% else %}—{% endif %}
-                </span>
+            <div class="ui-card-body">
+                <dl class="ui-datagrid ui-datagrid-4" style="border-top: none; padding-top: 0;">
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Instructor</dt>
+                        <dd class="ui-datagrid-content">{{ instructor.nombre }} {{ instructor.apellido }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Metodología</dt>
+                        <dd class="ui-datagrid-content">{{ proyecto.metodologia_nombre }}</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Avance global</dt>
+                        <dd class="ui-datagrid-content">{{ avance_global }}%</dd>
+                    </div>
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Promedio general</dt>
+                        <dd class="ui-datagrid-content">
+                            {% if promedio_general is not none %}{{ "%.2f"|format(promedio_general) }}{% else %}—{% endif %}
+                        </dd>
+                    </div>
+                </dl>
             </div>
         </div>
     </section>
 
     <!-- Avance por aprendiz (RF08) -->
     <section class="instructor-section" aria-labelledby="titulo-avance-aprendices">
-        <div class="section-header">
-            <h2 id="titulo-avance-aprendices" class="section-title">Avance por aprendiz</h2>
-        </div>
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h2 id="titulo-avance-aprendices" class="ui-card-title">Avance por aprendiz</h2>
+                <span class="ui-card-count">{{ avances_aprendices|length }}</span>
+            </div>
 
-        {% if avances_aprendices %}
-        <div class="table-responsive">
-            <table class="submissions-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Aprendiz</th>
-                        <th scope="col">Documento</th>
-                        <th scope="col">Asignadas</th>
-                        <th scope="col">Pendientes</th>
-                        <th scope="col">En revisión</th>
-                        <th scope="col">Calificadas</th>
-                        <th scope="col">Avance</th>
-                        <th scope="col">Promedio</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for ap in avances_aprendices %}
-                    <tr>
-                        <td><strong class="activity-name">{{ ap.nombre }} {{ ap.apellido }}</strong></td>
-                        <td>{{ ap.n_documento }}</td>
-                        <td>{{ ap.total_asignadas }}</td>
-                        <td>{{ ap.pendientes }}</td>
-                        <td>{{ ap.en_revision }}</td>
-                        <td>{{ ap.calificadas }}</td>
-                        <td>
-                            <div class="report-progress-cell">
-                                <span>{{ ap.porcentaje }}%</span>
-                                <div class="report-progress-track" aria-hidden="true">
-                                    <div class="report-progress-fill" style="width: {{ ap.porcentaje }}%;"></div>
+            {% if avances_aprendices %}
+            <div class="ui-table-wrap">
+                <table class="ui-card-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Aprendiz</th>
+                            <th scope="col">Documento</th>
+                            <th scope="col">Asignadas</th>
+                            <th scope="col">Pendientes</th>
+                            <th scope="col">En revisión</th>
+                            <th scope="col">Calificadas</th>
+                            <th scope="col">Avance</th>
+                            <th scope="col">Promedio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ap in avances_aprendices %}
+                        {% set iniciales = (ap.nombre[0] if ap.nombre else '') ~ (ap.apellido[0] if ap.apellido else '') %}
+                        <tr>
+                            <td>
+                                <div class="ui-user-cell">
+                                    <span class="ui-avatar" aria-hidden="true">{{ iniciales }}</span>
+                                    <span class="ui-user-name">{{ ap.nombre }} {{ ap.apellido }}</span>
                                 </div>
-                            </div>
-                        </td>
-                        <td>
-                            {% if ap.promedio is not none %}
-                            <strong>{{ "%.2f"|format(ap.promedio) }}</strong>
-                            {% else %}
-                            —
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                            </td>
+                            <td class="ui-td-muted">{{ ap.n_documento }}</td>
+                            <td>{{ ap.total_asignadas }}</td>
+                            <td>{{ ap.pendientes }}</td>
+                            <td>{{ ap.en_revision }}</td>
+                            <td>{{ ap.calificadas }}</td>
+                            <td>
+                                <div class="report-progress-cell">
+                                    <span>{{ ap.porcentaje }}%</span>
+                                    <div class="report-progress-track" aria-hidden="true">
+                                        <div class="report-progress-fill" style="width: {{ ap.porcentaje }}%;"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if ap.promedio is not none %}
+                                <strong>{{ "%.2f"|format(ap.promedio) }}</strong>
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="ui-card-body">
+                <p class="empty-state-text">Este proyecto no tiene integrantes activos.</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <div class="empty-state">
-            <p class="empty-state-text">Este proyecto no tiene integrantes activos.</p>
-        </div>
-        {% endif %}
     </section>
 
     <!-- Resumen por fase y actividad -->
     <section class="instructor-section" aria-labelledby="titulo-avance-actividades">
-        <div class="section-header">
-            <h2 id="titulo-avance-actividades" class="section-title">Resumen por actividad</h2>
-        </div>
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h2 id="titulo-avance-actividades" class="ui-card-title">Resumen por actividad</h2>
+                <span class="ui-card-count">{{ resumen_actividades|length }}</span>
+            </div>
 
-        {% if resumen_actividades %}
-        <div class="table-responsive">
-            <table class="submissions-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Fase</th>
-                        <th scope="col">Actividad</th>
-                        <th scope="col">Fecha límite</th>
-                        <th scope="col">Entregas</th>
-                        <th scope="col">Calificadas</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for act in resumen_actividades %}
-                    <tr>
-                        <td>{{ act.fase_nombre }}</td>
-                        <td><strong class="activity-name">{{ act.actividad_nombre }}</strong></td>
-                        <td>{{ act.fecha_limite }}</td>
-                        <td>{{ act.entregadas }} / {{ act.total_asignadas }}</td>
-                        <td>{{ act.calificadas }} / {{ act.total_asignadas }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+            {% if resumen_actividades %}
+            <div class="ui-table-wrap">
+                <table class="ui-card-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fase</th>
+                            <th scope="col">Actividad</th>
+                            <th scope="col">Fecha límite</th>
+                            <th scope="col">Entregas</th>
+                            <th scope="col">Calificadas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for act in resumen_actividades %}
+                        <tr>
+                            <td>{{ act.fase_nombre }}</td>
+                            <td><strong class="activity-name">{{ act.actividad_nombre }}</strong></td>
+                            <td class="ui-td-muted">{{ act.fecha_limite }}</td>
+                            <td><span class="ui-card-count">{{ act.entregadas }} / {{ act.total_asignadas }}</span></td>
+                            <td><span class="ui-card-count">{{ act.calificadas }} / {{ act.total_asignadas }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="ui-card-body">
+                <p class="empty-state-text">Este proyecto aún no tiene actividades registradas.</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <div class="empty-state">
-            <p class="empty-state-text">Este proyecto aún no tiene actividades registradas.</p>
-        </div>
-        {% endif %}
     </section>
 </main>
 {% endblock %}

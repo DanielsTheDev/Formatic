@@ -5,8 +5,11 @@
 {% block contenido %}
 <main class="instructor-main">
     <section class="instructor-section" aria-labelledby="titulo-calificaciones">
-        <div class="section-header">
-            <h1 id="titulo-calificaciones" class="section-title">Calificaciones</h1>
+        <div class="ui-page-header">
+            <div>
+                <p class="ui-page-pretitle">Boletín académico</p>
+                <h1 id="titulo-calificaciones" class="ui-page-title">Calificaciones</h1>
+            </div>
 
             {% if promedio is not none %}
             <div class="promedio-box">
@@ -16,50 +19,71 @@
             {% endif %}
         </div>
 
-        {% if notas %}
-        <div class="table-responsive">
-            <table class="submissions-table">
-                <thead>
-                    <tr>
-                        <th scope="col">Proyecto</th>
-                        <th scope="col">Actividad</th>
-                        <th scope="col">Nota</th>
-                        <th scope="col">Concepto</th>
-                        <th scope="col">Observación final</th>
-                        <th scope="col">Fecha</th>
-                        <th scope="col">Detalle</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for nota in notas %}
-                    <tr>
-                        <td>{{ nota.nombre_proyecto }}</td>
-                        <td>
-                            <strong class="activity-name">{{ nota.actividad_nombre }}</strong>
-                            <p class="activity-desc">{{ nota.fase_nombre }}</p>
-                        </td>
-                        <td><span class="nota-valor">{{ "%.2f"|format(nota.calificacion) }}</span></td>
-                        <td>
-                            <span class="entrega-badge concepto-{{ nota.concepto }}">
-                                {{ nota.concepto|capitalize }}
-                            </span>
-                        </td>
-                        <td>{{ nota.observacion_final or '—' }}</td>
-                        <td>{{ nota.fecha }}</td>
-                        <td>
-                            <a href="{{ url_for('aprendiz.detalle_entrega', id_asignacion=nota.id_asignacion) }}"
-                                class="btn-table-action">Ver</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="ui-card">
+            <div class="ui-card-header">
+                <h2 class="ui-card-title">Actividades evaluadas</h2>
+                <span class="ui-card-count">{{ notas|length }}</span>
+            </div>
+
+            {% if notas %}
+            <div class="ui-table-wrap">
+                <table class="ui-card-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Proyecto</th>
+                            <th scope="col">Actividad</th>
+                            <th scope="col">Nota</th>
+                            <th scope="col">Concepto</th>
+                            <th scope="col">Observación final</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for nota in notas %}
+                        <tr>
+                            <td>{{ nota.nombre_proyecto }}</td>
+                            <td>
+                                <strong class="activity-name">{{ nota.actividad_nombre }}</strong>
+                                <p class="activity-desc">{{ nota.fase_nombre }}</p>
+                            </td>
+                            <td><span class="nota-valor">{{ "%.2f"|format(nota.calificacion) }}</span></td>
+                            <td>
+                                {% if nota.concepto in ('sobresaliente', 'excelente') %}
+                                <span class="ui-status ui-status-activo">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>{{ nota.concepto|capitalize }}
+                                </span>
+                                {% elif nota.concepto == 'bueno' %}
+                                <span class="ui-status ui-status-entregada">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>{{ nota.concepto|capitalize }}
+                                </span>
+                                {% elif nota.concepto == 'aceptable' %}
+                                <span class="ui-status ui-status-pausa">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>{{ nota.concepto|capitalize }}
+                                </span>
+                                {% else %}
+                                <span class="ui-status ui-status-ajustes">
+                                    <span class="ui-status-dot" aria-hidden="true"></span>{{ nota.concepto|capitalize }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ nota.observacion_final or '—' }}</td>
+                            <td class="ui-td-muted">{{ nota.fecha }}</td>
+                            <td>
+                                <a href="{{ url_for('aprendiz.detalle_entrega', id_asignacion=nota.id_asignacion) }}"
+                                    class="btn-table-action">Ver</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="ui-card-body">
+                <p class="empty-state-text">Todavía no tienes actividades calificadas.</p>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <div class="empty-state">
-            <p class="empty-state-text">Todavía no tienes actividades calificadas.</p>
-        </div>
-        {% endif %}
     </section>
 </main>
 {% endblock %}
