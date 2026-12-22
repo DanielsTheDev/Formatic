@@ -99,6 +99,14 @@
                         <dt class="ui-datagrid-title">Correo electrónico</dt>
                         <dd class="ui-datagrid-content">{{ usuario.correo }}</dd>
                     </div>
+                    {% if rol == 'aprendiz' and usuario.get('codigo_ficha') %}
+                    <div class="ui-datagrid-item">
+                        <dt class="ui-datagrid-title">Ficha de formación</dt>
+                        <dd class="ui-datagrid-content">
+                            {{ usuario.codigo_ficha }} · {{ usuario.ficha_programa }}
+                        </dd>
+                    </div>
+                    {% endif %}
                 </dl>
             </div>
         </section>

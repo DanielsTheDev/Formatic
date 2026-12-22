@@ -53,6 +53,27 @@ COLLATE = utf8mb4_0900_ai_ci;
 
 
 -- -----------------------------------------------------
+-- Table `formatic`.`fichas`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `formatic`.`fichas` (
+  `id_ficha` INT NOT NULL AUTO_INCREMENT,
+  `codigo_ficha` VARCHAR(20) NOT NULL,
+  `programa` VARCHAR(160) NOT NULL,
+  `jornada` ENUM('diurna', 'nocturna', 'mixta', 'virtual') NOT NULL DEFAULT 'diurna',
+  `estado` ENUM('activa', 'finalizada') NOT NULL DEFAULT 'activa',
+  `id_instructor` INT NOT NULL,
+  PRIMARY KEY (`id_ficha`),
+  UNIQUE INDEX `codigo_ficha_UNIQUE` (`codigo_ficha` ASC) VISIBLE,
+  INDEX `fk_fichas_instructor` (`id_instructor` ASC) VISIBLE,
+  CONSTRAINT `fk_fichas_instructor`
+    FOREIGN KEY (`id_instructor`)
+    REFERENCES `formatic`.`instructores` (`id_instructor`))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb4
+COLLATE = utf8mb4_0900_ai_ci;
+
+
+-- -----------------------------------------------------
 -- Table `formatic`.`proyectos`
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `formatic`.`proyectos` (
@@ -65,15 +86,20 @@ CREATE TABLE IF NOT EXISTS `formatic`.`proyectos` (
   `fecha_fin` DATE NOT NULL,
   `id_metodologia` INT NOT NULL,
   `id_instructor` INT NOT NULL,
+  `id_ficha` INT NULL DEFAULT NULL,
   PRIMARY KEY (`id_proyecto`),
   INDEX `fk_proyectos_metodologias` (`id_metodologia` ASC) VISIBLE,
   INDEX `fk_proyectos_instructor` (`id_instructor` ASC) VISIBLE,
+  INDEX `fk_proyectos_fichas` (`id_ficha` ASC) VISIBLE,
   CONSTRAINT `fk_proyectos_instructor`
     FOREIGN KEY (`id_instructor`)
     REFERENCES `formatic`.`instructores` (`id_instructor`),
   CONSTRAINT `fk_proyectos_metodologias`
     FOREIGN KEY (`id_metodologia`)
-    REFERENCES `formatic`.`metodologias` (`id_metodologia`))
+    REFERENCES `formatic`.`metodologias` (`id_metodologia`),
+  CONSTRAINT `fk_proyectos_fichas`
+    FOREIGN KEY (`id_ficha`)
+    REFERENCES `formatic`.`fichas` (`id_ficha`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;
@@ -150,9 +176,14 @@ CREATE TABLE IF NOT EXISTS `formatic`.`aprendices` (
   `correo` VARCHAR(200) NOT NULL,
   `contrasena` VARCHAR(255) NOT NULL,
   `estado` ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
+  `id_ficha` INT NULL DEFAULT NULL,
   PRIMARY KEY (`id_aprendiz`),
   UNIQUE INDEX `correo_UNIQUE` (`correo` ASC) VISIBLE,
-  UNIQUE INDEX `n_documento_UNIQUE` (`n_documento` ASC) VISIBLE)
+  UNIQUE INDEX `n_documento_UNIQUE` (`n_documento` ASC) VISIBLE,
+  INDEX `fk_aprendices_fichas` (`id_ficha` ASC) VISIBLE,
+  CONSTRAINT `fk_aprendices_fichas`
+    FOREIGN KEY (`id_ficha`)
+    REFERENCES `formatic`.`fichas` (`id_ficha`))
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb4
 COLLATE = utf8mb4_0900_ai_ci;

@@ -9,9 +9,11 @@ Responsabilidades del SRS:
 - RF13: Gestión de estados de proyectos
 """
 
+import re
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
+import mysql.connector
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 from db import get_connection
@@ -20,6 +22,8 @@ from routes.guards import rol_requerido
 instructor_bp = Blueprint("instructor", __name__)
 
 ESTADOS_PROYECTO = ("activo", "en_pausa", "finalizado")
+JORNADAS_FICHA = ("diurna", "nocturna", "mixta", "virtual")
+ESTADOS_FICHA = ("activa", "finalizada")
 
 
 def _instructor_actual():
@@ -32,38 +36,125 @@ def _instructor_actual():
 
 
 def _obtener_proyecto_del_instructor(cursor, id_proyecto, id_instructor):
-    """Devuelve el proyecto si pertenece al instructor autenticado; si no, None."""
+    """Devuelve el proyecto (con su ficha) si pertenece al instructor; si no, None."""
     cursor.execute(
         "SELECT p.id_proyecto, p.nombre_proyecto, p.descripcion, p.estado, "
-        "p.objetivos, p.fecha_inicio, p.fecha_fin, p.id_metodologia, "
-        "m.nombre AS metodologia_nombre "
+        "p.objetivos, p.fecha_inicio, p.fecha_fin, p.id_metodologia, p.id_ficha, "
+        "m.nombre AS metodologia_nombre, "
+        "fi.codigo_ficha, fi.programa AS ficha_programa "
         "FROM proyectos p "
         "JOIN metodologias m ON p.id_metodologia = m.id_metodologia "
+        "LEFT JOIN fichas fi ON p.id_ficha = fi.id_ficha "
         "WHERE p.id_proyecto = %s AND p.id_instructor = %s",
         (id_proyecto, id_instructor),
     )
     return cursor.fetchone()
 
 
-def _cargar_datos_panel(id_instructor):
-    """Obtiene proyectos, entregas, metodologías y aprendices activos para el panel."""
+def _obtener_ficha_del_instructor(cursor, id_ficha, id_instructor):
+    """Devuelve la ficha si pertenece al instructor autenticado; si no, None."""
+    cursor.execute(
+        "SELECT id_ficha, codigo_ficha, programa, jornada, estado, id_instructor "
+        "FROM fichas WHERE id_ficha = %s AND id_instructor = %s",
+        (id_ficha, id_instructor),
+    )
+    return cursor.fetchone()
+
+
+def _cargar_fichas_instructor(id_instructor):
+    """Carga las fichas del instructor con conteo de proyectos, aprendices y entregas."""
     conexion = get_connection()
     cursor = conexion.cursor(dictionary=True)
     try:
-        # 1. Proyectos del instructor con total de integrantes activos
+        cursor.execute(
+            "SELECT fi.id_ficha, fi.codigo_ficha, fi.programa, fi.jornada, fi.estado, "
+            "(SELECT COUNT(*) FROM proyectos p WHERE p.id_ficha = fi.id_ficha) "
+            "AS total_proyectos, "
+            "(SELECT COUNT(*) FROM aprendices ap "
+            " WHERE ap.id_ficha = fi.id_ficha AND ap.estado = 'activo') "
+            "AS total_aprendices, "
+            "(SELECT COUNT(*) FROM asignaciones a "
+            " JOIN actividades ac ON a.id_actividad = ac.id_actividad "
+            " JOIN fases f ON ac.id_fase = f.id_fase "
+            " JOIN proyectos p ON f.id_proyecto = p.id_proyecto "
+            " WHERE p.id_ficha = fi.id_ficha "
+            " AND a.estado IN ('entregada', 'en_revision')) "
+            "AS entregas_pendientes "
+            "FROM fichas fi "
+            "WHERE fi.id_instructor = %s "
+            "ORDER BY (fi.estado = 'activa') DESC, fi.id_ficha DESC",
+            (id_instructor,),
+        )
+        fichas = cursor.fetchall()
+
+        # Respaldo por si llegara a existir algún proyecto antiguo sin ficha
         cursor.execute(
             "SELECT p.id_proyecto, p.nombre_proyecto, p.descripcion, p.estado, "
             "p.fecha_inicio, p.fecha_fin, "
             "(SELECT COUNT(*) FROM integrantes i "
             " WHERE i.id_proyecto = p.id_proyecto AND i.estado = 'activo') "
             "AS total_integrantes "
-            "FROM proyectos p WHERE p.id_instructor = %s "
+            "FROM proyectos p "
+            "WHERE p.id_instructor = %s AND p.id_ficha IS NULL "
             "ORDER BY p.id_proyecto DESC",
             (id_instructor,),
         )
+        proyectos_sin_ficha = cursor.fetchall()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    return fichas, proyectos_sin_ficha
+
+
+def _cargar_detalle_ficha(id_ficha, id_instructor):
+    """Carga ficha, sus proyectos, sus aprendices, entregas pendientes y metodologías."""
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        ficha = _obtener_ficha_del_instructor(cursor, id_ficha, id_instructor)
+        if not ficha:
+            return None, [], [], [], [], []
+
+        # 1. Proyectos de esta ficha
+        cursor.execute(
+            "SELECT p.id_proyecto, p.nombre_proyecto, p.descripcion, p.estado, "
+            "p.fecha_inicio, p.fecha_fin, "
+            "(SELECT COUNT(*) FROM integrantes i "
+            " WHERE i.id_proyecto = p.id_proyecto AND i.estado = 'activo') "
+            "AS total_integrantes, "
+            "(SELECT COUNT(*) FROM asignaciones a "
+            " JOIN actividades ac ON a.id_actividad = ac.id_actividad "
+            " JOIN fases f ON ac.id_fase = f.id_fase "
+            " WHERE f.id_proyecto = p.id_proyecto "
+            " AND a.estado IN ('entregada', 'en_revision')) "
+            "AS entregas_pendientes "
+            "FROM proyectos p "
+            "WHERE p.id_ficha = %s AND p.id_instructor = %s "
+            "ORDER BY p.id_proyecto DESC",
+            (id_ficha, id_instructor),
+        )
         proyectos = cursor.fetchall()
 
-        # 2. Entregas pendientes ('entregada' o 'en_revision') de sus proyectos
+        # 2. Todos los aprendices activos de esta ficha con su proyecto activo (si tienen)
+        cursor.execute(
+            "SELECT ap.id_aprendiz, ap.n_documento, ap.nombre, ap.apellido, ap.correo, "
+            "p.id_proyecto, p.nombre_proyecto "
+            "FROM aprendices ap "
+            "LEFT JOIN integrantes i ON i.id_aprendiz = ap.id_aprendiz AND i.estado = 'activo' "
+            "LEFT JOIN proyectos p ON p.id_proyecto = i.id_proyecto "
+            "WHERE ap.id_ficha = %s AND ap.estado = 'activo' "
+            "ORDER BY ap.nombre, ap.apellido",
+            (id_ficha,),
+        )
+        aprendices_ficha = cursor.fetchall()
+
+        # 3. Aprendices de esta ficha disponibles (sin proyecto activo asignado)
+        aprendices_disponibles = [
+            a for a in aprendices_ficha if a["id_proyecto"] is None
+        ]
+
+        # 4. Entregas pendientes solo de los proyectos de esta ficha
         cursor.execute(
             "SELECT a.id_asignacion, "
             "CONCAT(ap.nombre, ' ', ap.apellido) AS aprendiz_nombre, "
@@ -76,59 +167,177 @@ def _cargar_datos_panel(id_instructor):
             "JOIN actividades ac ON a.id_actividad = ac.id_actividad "
             "JOIN fases f ON ac.id_fase = f.id_fase "
             "JOIN proyectos p ON f.id_proyecto = p.id_proyecto "
-            "WHERE p.id_instructor = %s "
+            "WHERE p.id_ficha = %s AND p.id_instructor = %s "
             "AND a.estado IN ('entregada', 'en_revision') "
-            "ORDER BY a.fecha_entrega_real",
-            (id_instructor,),
+            "ORDER BY a.fecha_entrega_real ASC",
+            (id_ficha, id_instructor),
         )
         entregas = cursor.fetchall()
 
-        # 3. Metodologías disponibles para el modal de crear proyecto
+        # 5. Metodologías para crear proyectos dentro de la ficha
         cursor.execute(
             "SELECT id_metodologia, nombre FROM metodologias ORDER BY nombre"
         )
         metodologias = cursor.fetchall()
-
-        # 4. Aprendices activos sin proyecto activo asignado (máx. 1 proyecto por aprendiz)
-        cursor.execute(
-            "SELECT ap.id_aprendiz, ap.n_documento, ap.nombre, ap.apellido "
-            "FROM aprendices ap "
-            "WHERE ap.estado = 'activo' "
-            "AND ap.id_aprendiz NOT IN ("
-            "    SELECT id_aprendiz FROM integrantes WHERE estado = 'activo'"
-            ") "
-            "ORDER BY ap.nombre, ap.apellido"
-        )
-        aprendices = cursor.fetchall()
     finally:
         cursor.close()
         conexion.close()
 
-    return proyectos, entregas, metodologias, aprendices
+    return ficha, proyectos, aprendices_ficha, aprendices_disponibles, entregas, metodologias
 
 
 @instructor_bp.route("/panel")
 @rol_requerido("instructor")
 def panel():
-    """Carga el panel del instructor autenticado con sus proyectos y entregas."""
+    """Panel principal del instructor organizado por fichas de formación."""
     instructor = _instructor_actual()
-    proyectos, entregas, metodologias, aprendices = _cargar_datos_panel(
-        instructor["id"]
-    )
+    fichas, proyectos_sin_ficha = _cargar_fichas_instructor(instructor["id"])
 
     return render_template(
         "instructor/panel.html",
         instructor=instructor,
+        fichas=fichas,
+        proyectos_sin_ficha=proyectos_sin_ficha,
+        abrir_modal_ficha=False,
+        datos_ficha={},
+        error_ficha=None,
+        pagina_activa="inicio",
+    )
+
+
+@instructor_bp.route("/ficha/crear", methods=["POST"])
+@rol_requerido("instructor")
+def crear_ficha():
+    """Crea una nueva ficha de formación liderada por el instructor."""
+    instructor = _instructor_actual()
+    codigo_ficha = request.form.get("codigo_ficha", "").strip()
+    programa = request.form.get("programa", "").strip()
+    jornada = request.form.get("jornada", "diurna").strip()
+
+    datos_ficha = {
+        "codigo_ficha": codigo_ficha,
+        "programa": programa,
+        "jornada": jornada,
+    }
+
+    error = None
+    if not codigo_ficha or not programa:
+        error = "Ingresa el número de ficha y el programa de formación."
+    elif not re.fullmatch(r"\d{4,20}", codigo_ficha):
+        error = "El código de ficha debe contener entre 4 y 20 dígitos."
+    elif len(programa) > 160:
+        error = "El nombre del programa no puede superar 160 caracteres."
+    elif jornada not in JORNADAS_FICHA:
+        error = "Selecciona una jornada válida."
+
+    if error:
+        fichas, proyectos_sin_ficha = _cargar_fichas_instructor(instructor["id"])
+        return render_template(
+            "instructor/panel.html",
+            instructor=instructor,
+            fichas=fichas,
+            proyectos_sin_ficha=proyectos_sin_ficha,
+            abrir_modal_ficha=True,
+            datos_ficha=datos_ficha,
+            error_ficha=error,
+            pagina_activa="inicio",
+        )
+
+    conexion = get_connection()
+    cursor = conexion.cursor()
+    try:
+        try:
+            cursor.execute(
+                "INSERT INTO fichas (codigo_ficha, programa, jornada, estado, id_instructor) "
+                "VALUES (%s, %s, %s, 'activa', %s)",
+                (codigo_ficha, programa, jornada, instructor["id"]),
+            )
+            id_ficha = cursor.lastrowid
+            conexion.commit()
+        except mysql.connector.IntegrityError:
+            conexion.rollback()
+            fichas, proyectos_sin_ficha = _cargar_fichas_instructor(instructor["id"])
+            return render_template(
+                "instructor/panel.html",
+                instructor=instructor,
+                fichas=fichas,
+                proyectos_sin_ficha=proyectos_sin_ficha,
+                abrir_modal_ficha=True,
+                datos_ficha=datos_ficha,
+                error_ficha=f"La ficha {codigo_ficha} ya está registrada.",
+                pagina_activa="inicio",
+            )
+    finally:
+        cursor.close()
+        conexion.close()
+
+    flash(f"Ficha {codigo_ficha} creada correctamente.", "exito")
+    return redirect(url_for("instructor.ver_ficha", id_ficha=id_ficha))
+
+
+@instructor_bp.route("/ficha/<int:id_ficha>")
+@rol_requerido("instructor")
+def ver_ficha(id_ficha):
+    """Muestra los proyectos, aprendices y entregas pendientes de una ficha."""
+    instructor = _instructor_actual()
+    (
+        ficha,
+        proyectos,
+        aprendices_ficha,
+        aprendices_disponibles,
+        entregas,
+        metodologias,
+    ) = _cargar_detalle_ficha(id_ficha, instructor["id"])
+
+    if not ficha:
+        flash("No se encontró la ficha solicitada.", "error")
+        return redirect(url_for("instructor.panel"))
+
+    return render_template(
+        "instructor/ver_ficha.html",
+        instructor=instructor,
+        ficha=ficha,
         proyectos=proyectos,
+        aprendices_ficha=aprendices_ficha,
+        aprendices_disponibles=aprendices_disponibles,
         entregas=entregas,
         metodologias=metodologias,
-        aprendices=aprendices,
         abrir_modal=False,
         datos={},
         seleccionados=[],
         error_proyecto=None,
-        pagina_activa="inicio",
+        pagina_activa="fichas",
     )
+
+
+@instructor_bp.route("/ficha/<int:id_ficha>/estado", methods=["POST"])
+@rol_requerido("instructor")
+def cambiar_estado_ficha(id_ficha):
+    """Cambia el estado de la ficha entre activa y finalizada."""
+    nuevo_estado = request.form.get("estado", "").strip()
+    if nuevo_estado not in ESTADOS_FICHA:
+        flash("El estado seleccionado para la ficha no es válido.", "error")
+        return redirect(url_for("instructor.ver_ficha", id_ficha=id_ficha))
+
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        ficha = _obtener_ficha_del_instructor(cursor, id_ficha, session["user_id"])
+        if not ficha:
+            flash("No se encontró la ficha solicitada.", "error")
+            return redirect(url_for("instructor.panel"))
+
+        cursor.execute(
+            "UPDATE fichas SET estado = %s WHERE id_ficha = %s",
+            (nuevo_estado, id_ficha),
+        )
+        conexion.commit()
+    finally:
+        cursor.close()
+        conexion.close()
+
+    flash("Estado de la ficha actualizado.", "exito")
+    return redirect(url_for("instructor.ver_ficha", id_ficha=id_ficha))
 
 
 @instructor_bp.route("/entregas")
@@ -141,12 +350,13 @@ def entregas_pendientes():
     conexion = get_connection()
     cursor = conexion.cursor(dictionary=True)
     try:
-        # 1. Entregas pendientes de revisión
+        # 1. Entregas pendientes de revisión con código de ficha
         cursor.execute(
             "SELECT a.id_asignacion, "
             "CONCAT(ap.nombre, ' ', ap.apellido) AS aprendiz_nombre, "
             "ac.nombre AS actividad, "
             "p.nombre_proyecto AS proyecto, "
+            "fi.codigo_ficha, "
             "a.fecha_entrega_real, a.estado "
             "FROM asignaciones a "
             "JOIN integrantes i ON a.id_integrante = i.id_integrante "
@@ -154,6 +364,7 @@ def entregas_pendientes():
             "JOIN actividades ac ON a.id_actividad = ac.id_actividad "
             "JOIN fases f ON ac.id_fase = f.id_fase "
             "JOIN proyectos p ON f.id_proyecto = p.id_proyecto "
+            "LEFT JOIN fichas fi ON p.id_ficha = fi.id_ficha "
             "WHERE p.id_instructor = %s "
             "AND a.estado IN ('entregada', 'en_revision') "
             "ORDER BY a.fecha_entrega_real ASC",
@@ -167,6 +378,7 @@ def entregas_pendientes():
             "CONCAT(ap.nombre, ' ', ap.apellido) AS aprendiz_nombre, "
             "ac.nombre AS actividad, "
             "p.nombre_proyecto AS proyecto, "
+            "fi.codigo_ficha, "
             "a.fecha_entrega_real, a.estado, c.calificacion "
             "FROM asignaciones a "
             "JOIN integrantes i ON a.id_integrante = i.id_integrante "
@@ -174,6 +386,7 @@ def entregas_pendientes():
             "JOIN actividades ac ON a.id_actividad = ac.id_actividad "
             "JOIN fases f ON ac.id_fase = f.id_fase "
             "JOIN proyectos p ON f.id_proyecto = p.id_proyecto "
+            "LEFT JOIN fichas fi ON p.id_ficha = fi.id_ficha "
             "LEFT JOIN calificaciones c ON c.id_asignacion = a.id_asignacion "
             "WHERE p.id_instructor = %s "
             "AND a.estado IN ('requiere_ajustes', 'calificada') "
@@ -197,14 +410,29 @@ def entregas_pendientes():
 @instructor_bp.route("/proyecto/crear", methods=["GET", "POST"])
 @rol_requerido("instructor")
 def crear_proyecto():
-    """Registra un nuevo proyecto formativo y asigna aprendices seleccionados (RF05, RF06)."""
+    """Registra un nuevo proyecto dentro de una ficha y asigna sus aprendices (RF05, RF06)."""
     if request.method == "GET":
         return redirect(url_for("instructor.panel"))
 
     instructor = _instructor_actual()
-    proyectos, entregas, metodologias, aprendices = _cargar_datos_panel(
-        instructor["id"]
-    )
+    id_ficha_str = request.form.get("id_ficha", "").strip()
+    if not id_ficha_str.isdigit():
+        flash("Selecciona una ficha válida para crear el proyecto.", "error")
+        return redirect(url_for("instructor.panel"))
+
+    id_ficha = int(id_ficha_str)
+    (
+        ficha,
+        proyectos,
+        aprendices_ficha,
+        aprendices_disponibles,
+        entregas,
+        metodologias,
+    ) = _cargar_detalle_ficha(id_ficha, instructor["id"])
+
+    if not ficha:
+        flash("No se encontró la ficha solicitada.", "error")
+        return redirect(url_for("instructor.panel"))
 
     datos = {
         "nombre_proyecto": request.form.get("nombre_proyecto", "").strip(),
@@ -219,7 +447,7 @@ def crear_proyecto():
 
     error = None
     ids_metodologias = {str(m["id_metodologia"]) for m in metodologias}
-    ids_aprendices_validos = {str(a["id_aprendiz"]) for a in aprendices}
+    ids_aprendices_validos = {str(a["id_aprendiz"]) for a in aprendices_disponibles}
 
     if not all([
         datos["nombre_proyecto"],
@@ -239,7 +467,7 @@ def crear_proyecto():
     elif datos["id_metodologia"] not in ids_metodologias:
         error = "Selecciona una metodología válida."
     elif any(aid not in ids_aprendices_validos for aid in seleccionados):
-        error = "Uno de los aprendices seleccionados no es válido."
+        error = "Uno de los aprendices seleccionados no pertenece a esta ficha o ya tiene proyecto."
     else:
         try:
             inicio = date.fromisoformat(datos["fecha_inicio"])
@@ -251,17 +479,19 @@ def crear_proyecto():
 
     if error:
         return render_template(
-            "instructor/panel.html",
+            "instructor/ver_ficha.html",
             instructor=instructor,
+            ficha=ficha,
             proyectos=proyectos,
+            aprendices_ficha=aprendices_ficha,
+            aprendices_disponibles=aprendices_disponibles,
             entregas=entregas,
             metodologias=metodologias,
-            aprendices=aprendices,
             abrir_modal=True,
             datos=datos,
             seleccionados=seleccionados,
             error_proyecto=error,
-            pagina_activa="inicio",
+            pagina_activa="fichas",
         )
 
     conexion = get_connection()
@@ -270,8 +500,8 @@ def crear_proyecto():
         cursor.execute(
             "INSERT INTO proyectos "
             "(nombre_proyecto, descripcion, estado, objetivos, "
-            " fecha_inicio, fecha_fin, id_metodologia, id_instructor) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+            " fecha_inicio, fecha_fin, id_metodologia, id_instructor, id_ficha) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
             (
                 datos["nombre_proyecto"],
                 datos["descripcion"],
@@ -281,6 +511,7 @@ def crear_proyecto():
                 datos["fecha_fin"],
                 int(datos["id_metodologia"]),
                 instructor["id"],
+                id_ficha,
             ),
         )
         id_proyecto = cursor.lastrowid
@@ -307,7 +538,7 @@ def crear_proyecto():
     else:
         flash("Proyecto creado correctamente.", "exito")
 
-    return redirect(url_for("instructor.panel"))
+    return redirect(url_for("instructor.ver_ficha", id_ficha=id_ficha))
 
 
 @instructor_bp.route("/proyecto/<int:id_proyecto>")
@@ -373,16 +604,28 @@ def ver_proyecto(id_proyecto):
         )
         integrantes = cursor.fetchall()
 
-        # 4. Aprendices activos sin ningún proyecto activo asignado
-        cursor.execute(
-            "SELECT ap.id_aprendiz, ap.n_documento, ap.nombre, ap.apellido "
-            "FROM aprendices ap "
-            "WHERE ap.estado = 'activo' "
-            "AND ap.id_aprendiz NOT IN ("
-            "    SELECT id_aprendiz FROM integrantes WHERE estado = 'activo'"
-            ") "
-            "ORDER BY ap.nombre, ap.apellido"
-        )
+        # 4. Aprendices activos de la misma ficha sin ningún proyecto activo asignado
+        if proyecto["id_ficha"]:
+            cursor.execute(
+                "SELECT ap.id_aprendiz, ap.n_documento, ap.nombre, ap.apellido "
+                "FROM aprendices ap "
+                "WHERE ap.estado = 'activo' AND ap.id_ficha = %s "
+                "AND ap.id_aprendiz NOT IN ("
+                "    SELECT id_aprendiz FROM integrantes WHERE estado = 'activo'"
+                ") "
+                "ORDER BY ap.nombre, ap.apellido",
+                (proyecto["id_ficha"],),
+            )
+        else:
+            cursor.execute(
+                "SELECT ap.id_aprendiz, ap.n_documento, ap.nombre, ap.apellido "
+                "FROM aprendices ap "
+                "WHERE ap.estado = 'activo' "
+                "AND ap.id_aprendiz NOT IN ("
+                "    SELECT id_aprendiz FROM integrantes WHERE estado = 'activo'"
+                ") "
+                "ORDER BY ap.nombre, ap.apellido"
+            )
         aprendices_disponibles = cursor.fetchall()
     finally:
         cursor.close()
@@ -580,6 +823,17 @@ def agregar_integrantes(id_proyecto):
             if not id_ap_str.isdigit():
                 continue
             id_aprendiz = int(id_ap_str)
+
+            # Validar pertenencia a la misma ficha si el proyecto tiene ficha asignada
+            if proyecto["id_ficha"]:
+                cursor.execute(
+                    "SELECT 1 FROM aprendices "
+                    "WHERE id_aprendiz = %s AND id_ficha = %s AND estado = 'activo' LIMIT 1",
+                    (id_aprendiz, proyecto["id_ficha"]),
+                )
+                if not cursor.fetchone():
+                    omitidos += 1
+                    continue
 
             # Validar regla: un aprendiz solo puede estar activo en un proyecto
             cursor.execute(

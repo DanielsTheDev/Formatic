@@ -69,9 +69,9 @@
             <span class="sidebar-section-label">Navegación</span>
 
             <a href="{{ url_for('instructor.panel') }}"
-                class="sidebar-link {% if pagina_activa in ('inicio', 'proyectos') %}activo{% endif %}">
-                <i class="fa-solid fa-folder-open sidebar-link-icon" aria-hidden="true"></i>
-                <span>Proyectos</span>
+                class="sidebar-link {% if pagina_activa in ('inicio', 'fichas', 'proyectos') %}activo{% endif %}">
+                <i class="fa-solid fa-layer-group sidebar-link-icon" aria-hidden="true"></i>
+                <span>Mis fichas</span>
             </a>
 
             <a href="{{ url_for('instructor.entregas_pendientes') }}"

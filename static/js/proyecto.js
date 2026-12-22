@@ -42,6 +42,11 @@
     });
   });
 
+  // Si algún modal ya viene abierto desde servidor (error de validación), bloqueamos el scroll
+  if (Array.from(modales).some(function (m) { return !m.hidden; })) {
+    document.body.classList.add("modal-abierto");
+  }
+
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       modales.forEach(function (modal) {

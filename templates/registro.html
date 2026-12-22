@@ -64,6 +64,26 @@
                     </div>
                 </div>
 
+                {% if fichas %}
+                <div class="form-group">
+                    <label for="reg_ficha">Ficha de formación</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-layer-group field-icon"></i>
+                        <select id="reg_ficha" name="id_ficha" required>
+                            <option value="" disabled {% if not datos.get('id_ficha') %}selected{% endif %}>
+                                Selecciona tu ficha
+                            </option>
+                            {% for f in fichas %}
+                            <option value="{{ f.id_ficha }}"
+                                {% if datos.get('id_ficha') == f.id_ficha|string %}selected{% endif %}>
+                                {{ f.codigo_ficha }} · {{ f.programa }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                {% endif %}
+
                 <div class="form-grid-2">
                     <div class="form-group">
                         <label for="reg_nombre">Nombre</label>

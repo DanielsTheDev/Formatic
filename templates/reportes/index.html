@@ -33,6 +33,7 @@
                 <table class="ui-card-table">
                     <thead>
                         <tr>
+                            <th scope="col">Ficha</th>
                             <th scope="col">Proyecto</th>
                             <th scope="col">Estado</th>
                             <th scope="col">Aprendices</th>
@@ -45,6 +46,7 @@
                     <tbody>
                         {% for proyecto in proyectos %}
                         <tr>
+                            <td class="ui-td-muted">{{ proyecto.codigo_ficha or '—' }}</td>
                             <td><strong class="activity-name">{{ proyecto.nombre_proyecto }}</strong></td>
                             <td>
                                 {% if proyecto.estado == 'activo' %}

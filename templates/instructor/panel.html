@@ -1,9 +1,8 @@
 {% extends "instructor/base.html" %}
 
-{% block titulo %}Panel del Instructor | FormaTIC{% endblock %}
+{% block titulo %}Mis fichas | FormaTIC{% endblock %}
 
 {% block contenido %}
-<!-- Contenido principal del panel del instructor -->
 <main class="instructor-main">
     {% with mensajes = get_flashed_messages(with_categories=true) %}
         {% if mensajes %}
@@ -15,270 +14,167 @@
         {% endif %}
     {% endwith %}
 
-    <!-- Sección de proyectos formativos -->
-    <section id="proyectos" class="instructor-section" aria-labelledby="titulo-proyectos">
+    <!-- Sección principal: Fichas de formación lideradas por el instructor -->
+    <section id="fichas" class="instructor-section" aria-labelledby="titulo-fichas">
         <div class="ui-page-header">
             <div>
-                <p class="ui-page-pretitle">Panel del instructor</p>
-                <h1 id="titulo-proyectos" class="ui-page-title">Mis proyectos</h1>
+                <h1 id="titulo-fichas" class="ui-page-title">Mis fichas</h1>
             </div>
             <div class="ui-page-actions">
-                <button type="button" id="btnAbrirCrearProyecto" class="btn-instructor-primary">
-                    Crear proyecto
+                <button type="button" class="btn-instructor-primary" data-abrir-modal="modalCrearFicha">
+                    Crear ficha
                 </button>
             </div>
         </div>
 
-        {% if proyectos %}
-        <!-- Cuadrícula de tarjetas estructuradas de proyectos -->
+        {% if fichas %}
         <div class="projects-grid">
-            {% for proyecto in proyectos %}
+            {% for ficha in fichas %}
             <article class="ui-card ui-card-interactive">
                 <div class="ui-card-header">
-                    <h2 class="ui-card-title">{{ proyecto.nombre_proyecto }}</h2>
+                    <h2 class="ui-card-title">Ficha {{ ficha.codigo_ficha }}</h2>
 
-                    {% if proyecto.estado == 'activo' %}
+                    {% if ficha.estado == 'activa' %}
                     <span class="ui-status ui-status-activo">
-                        <span class="ui-status-dot" aria-hidden="true"></span>Activo
-                    </span>
-                    {% elif proyecto.estado == 'en_pausa' %}
-                    <span class="ui-status ui-status-pausa">
-                        <span class="ui-status-dot" aria-hidden="true"></span>En pausa
-                    </span>
-                    {% elif proyecto.estado == 'finalizado' %}
-                    <span class="ui-status ui-status-finalizado">
-                        <span class="ui-status-dot" aria-hidden="true"></span>Finalizado
+                        <span class="ui-status-dot" aria-hidden="true"></span>Activa
                     </span>
                     {% else %}
-                    <span class="ui-status">
-                        <span class="ui-status-dot" aria-hidden="true"></span>{{ proyecto.estado }}
+                    <span class="ui-status ui-status-finalizado">
+                        <span class="ui-status-dot" aria-hidden="true"></span>Finalizada
                     </span>
                     {% endif %}
                 </div>
 
                 <div class="ui-card-body">
-                    <p class="ui-card-text">{{ proyecto.descripcion }}</p>
+                    <p class="ui-card-text">{{ ficha.programa }}</p>
 
                     <dl class="ui-datagrid">
                         <div class="ui-datagrid-item">
-                            <dt class="ui-datagrid-title">Inicio</dt>
-                            <dd class="ui-datagrid-content">{{ proyecto.fecha_inicio|fecha_corta }}</dd>
-                        </div>
-                        <div class="ui-datagrid-item">
-                            <dt class="ui-datagrid-title">Fin</dt>
-                            <dd class="ui-datagrid-content">{{ proyecto.fecha_fin|fecha_corta }}</dd>
+                            <dt class="ui-datagrid-title">Proyectos</dt>
+                            <dd class="ui-datagrid-content">{{ ficha.total_proyectos }}</dd>
                         </div>
                         <div class="ui-datagrid-item">
                             <dt class="ui-datagrid-title">Aprendices</dt>
-                            <dd class="ui-datagrid-content">{{ proyecto.total_integrantes }}</dd>
+                            <dd class="ui-datagrid-content">{{ ficha.total_aprendices }}</dd>
+                        </div>
+                        <div class="ui-datagrid-item">
+                            <dt class="ui-datagrid-title">Por revisar</dt>
+                            <dd class="ui-datagrid-content">{{ ficha.entregas_pendientes }}</dd>
                         </div>
                     </dl>
                 </div>
 
                 <div class="ui-card-footer">
-                    <span class="ui-card-meta-note">Proyecto #{{ proyecto.id_proyecto }}</span>
-                    <a href="{{ url_for('instructor.ver_proyecto', id_proyecto=proyecto.id_proyecto) }}"
-                        class="btn-secondary-action">Abrir</a>
+                    <span class="ui-card-meta-note">Jornada {{ ficha.jornada }}</span>
+                    <a href="{{ url_for('instructor.ver_ficha', id_ficha=ficha.id_ficha) }}"
+                        class="btn-secondary-action">Abrir ficha</a>
                 </div>
             </article>
             {% endfor %}
         </div>
         {% else %}
-        <!-- Estado vacío cuando no hay proyectos -->
         <div class="empty-state">
-            <p class="empty-state-text">Aún no tienes proyectos asignados o creados. Crea el primero para comenzar.</p>
+            <p class="empty-state-text">Aún no tienes fichas registradas. Crea la primera para organizar tus proyectos y aprendices.</p>
         </div>
         {% endif %}
     </section>
 
-    <!-- Sección de entregas pendientes por revisar -->
-    <section id="entregas" class="instructor-section" aria-labelledby="titulo-entregas">
+    {% if proyectos_sin_ficha %}
+    <!-- Respaldo solo si existen proyectos antiguos sin ficha asociada -->
+    <section class="instructor-section" aria-labelledby="titulo-sin-ficha">
         <div class="ui-card">
             <div class="ui-card-header">
-                <h2 id="titulo-entregas" class="ui-card-title">Entregas por revisar</h2>
-                <span class="ui-card-count" aria-label="Total de entregas pendientes">{{ entregas|length }}</span>
+                <h2 id="titulo-sin-ficha" class="ui-card-title">Proyectos sin ficha</h2>
+                <span class="ui-card-count">{{ proyectos_sin_ficha|length }}</span>
             </div>
-
-            {% if entregas %}
-            <!-- Tabla integrada dentro de la tarjeta -->
             <div class="ui-table-wrap">
                 <table class="ui-card-table">
                     <thead>
                         <tr>
-                            <th scope="col">Aprendiz</th>
-                            <th scope="col">Actividad</th>
                             <th scope="col">Proyecto</th>
-                            <th scope="col">Fecha de entrega</th>
-                            <th scope="col">Estado</th>
+                            <th scope="col">Inicio</th>
+                            <th scope="col">Fin</th>
+                            <th scope="col">Aprendices</th>
                             <th scope="col">Acción</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for entrega in entregas %}
-                        {% set partes_nombre = entrega.aprendiz_nombre.split() %}
-                        {% set iniciales = (partes_nombre[0][0] ~ (partes_nombre[1][0] if partes_nombre|length > 1 else '')) %}
+                        {% for proyecto in proyectos_sin_ficha %}
                         <tr>
-                            <td data-label="Aprendiz">
-                                <div class="ui-user-cell">
-                                    <span class="ui-avatar" aria-hidden="true">{{ iniciales }}</span>
-                                    <span class="ui-user-name">{{ entrega.aprendiz_nombre }}</span>
-                                </div>
-                            </td>
-                            <td data-label="Actividad">{{ entrega.actividad }}</td>
-                            <td data-label="Proyecto">{{ entrega.proyecto }}</td>
-                            <td data-label="Fecha de entrega" class="ui-td-muted">{{ entrega.fecha_entrega_real|fecha_hora }}</td>
-                            <td data-label="Estado">
-                                {% if entrega.estado == 'entregada' %}
-                                <span class="ui-status ui-status-entregada">
-                                    <span class="ui-status-dot" aria-hidden="true"></span>Entregada
-                                </span>
-                                {% elif entrega.estado == 'en_revision' %}
-                                <span class="ui-status ui-status-revision">
-                                    <span class="ui-status-dot" aria-hidden="true"></span>En revisión
-                                </span>
-                                {% else %}
-                                <span class="ui-status">
-                                    <span class="ui-status-dot" aria-hidden="true"></span>{{ entrega.estado }}
-                                </span>
-                                {% endif %}
-                            </td>
-                            <td data-label="Acción">
-                                <a href="{{ url_for('instructor.revisar_entrega', id_asignacion=entrega.id_asignacion) }}"
-                                    class="btn-table-action">Revisar</a>
+                            <td><span class="ui-user-name">{{ proyecto.nombre_proyecto }}</span></td>
+                            <td class="ui-td-muted">{{ proyecto.fecha_inicio|fecha_corta }}</td>
+                            <td class="ui-td-muted">{{ proyecto.fecha_fin|fecha_corta }}</td>
+                            <td>{{ proyecto.total_integrantes }}</td>
+                            <td>
+                                <a href="{{ url_for('instructor.ver_proyecto', id_proyecto=proyecto.id_proyecto) }}"
+                                    class="btn-table-action">Abrir</a>
                             </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-            {% else %}
-            <!-- Estado vacío dentro de la tarjeta -->
-            <div class="ui-card-body">
-                <p class="empty-state-text">No tienes entregas pendientes por revisar en este momento.</p>
-            </div>
-            {% endif %}
         </div>
     </section>
+    {% endif %}
 </main>
 
-<!-- Modal flotante para crear un nuevo proyecto y asignar aprendices -->
-<div class="modal-backdrop" id="modalCrearProyecto" role="dialog" aria-modal="true"
-    aria-labelledby="tituloModalProyecto" {% if not abrir_modal %}hidden{% endif %}>
-    <div class="modal-card">
+<!-- Modal: Crear ficha -->
+<div class="modal-backdrop" id="modalCrearFicha" role="dialog" aria-modal="true"
+    aria-labelledby="tituloModalFicha" {% if not abrir_modal_ficha %}hidden{% endif %}>
+    <div class="modal-card modal-card-sm">
         <div class="modal-header">
-            <h2 id="tituloModalProyecto" class="modal-title">Crear proyecto</h2>
-            <button type="button" class="modal-close" id="btnCerrarModal" aria-label="Cerrar ventana">
+            <div>
+                <h2 id="tituloModalFicha" class="modal-title">Crear nueva ficha</h2>
+                <p class="modal-subtitle">Agrupa los proyectos y aprendices de una misma ficha de formación.</p>
+            </div>
+            <button type="button" class="modal-close" data-cerrar-modal aria-label="Cerrar ventana">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
 
-        <form action="{{ url_for('instructor.crear_proyecto') }}" method="POST" class="modal-form">
+        <form action="{{ url_for('instructor.crear_ficha') }}" method="POST" class="modal-form">
             <div class="modal-body">
-                {% if error_proyecto %}
-                <div class="form-alert form-alert-error" role="alert">
-                    {{ error_proyecto }}
-                </div>
+                {% if error_ficha %}
+                <div class="form-alert form-alert-error" role="alert">{{ error_ficha }}</div>
                 {% endif %}
 
-                <div class="form-field">
-                    <label for="nombre_proyecto">Nombre del proyecto</label>
-                    <input type="text" id="nombre_proyecto" name="nombre_proyecto" maxlength="200" required
-                        placeholder="Ej. Sistema de gestión de inventarios"
-                        value="{{ datos.get('nombre_proyecto', '') }}">
-                </div>
-
-                <div class="form-field">
-                    <label for="descripcion">Descripción</label>
-                    <textarea id="descripcion" name="descripcion" rows="2" maxlength="500" required
-                        placeholder="Describe brevemente el alcance del proyecto.">{{ datos.get('descripcion', '') }}</textarea>
-                </div>
-
-                <div class="form-field">
-                    <label for="objetivos">Objetivos</label>
-                    <textarea id="objetivos" name="objetivos" rows="2" maxlength="500" required
-                        placeholder="Indica los objetivos principales del proyecto.">{{ datos.get('objetivos', '') }}</textarea>
-                </div>
-
                 <div class="form-grid">
                     <div class="form-field">
-                        <label for="fecha_inicio">Fecha de inicio</label>
-                        <input type="date" id="fecha_inicio" name="fecha_inicio" required
-                            value="{{ datos.get('fecha_inicio', '') }}">
+                        <label for="codigo_ficha">Número de ficha</label>
+                        <input type="text" id="codigo_ficha" name="codigo_ficha" inputmode="numeric"
+                            maxlength="20" required placeholder="Ej. 3229648"
+                            value="{{ datos_ficha.get('codigo_ficha', '') }}">
                     </div>
 
                     <div class="form-field">
-                        <label for="fecha_fin">Fecha de finalización</label>
-                        <input type="date" id="fecha_fin" name="fecha_fin" required
-                            value="{{ datos.get('fecha_fin', '') }}">
-                    </div>
-                </div>
-
-                <div class="form-grid">
-                    <div class="form-field">
-                        <label for="id_metodologia">Metodología</label>
-                        <select id="id_metodologia" name="id_metodologia" required>
-                            <option value="" disabled {% if not datos.get('id_metodologia') %}selected{% endif %}>
-                                Selecciona una metodología
-                            </option>
-                            {% for metodologia in metodologias %}
-                            <option value="{{ metodologia.id_metodologia }}"
-                                {% if datos.get('id_metodologia') == (metodologia.id_metodologia|string) %}selected{% endif %}>
-                                {{ metodologia.nombre }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="estado">Estado inicial</label>
-                        <select id="estado" name="estado" required>
-                            <option value="activo" {% if datos.get('estado', 'activo') == 'activo' %}selected{% endif %}>Activo</option>
-                            <option value="en_pausa" {% if datos.get('estado') == 'en_pausa' %}selected{% endif %}>En pausa</option>
-                            <option value="finalizado" {% if datos.get('estado') == 'finalizado' %}selected{% endif %}>Finalizado</option>
+                        <label for="jornada_ficha">Jornada</label>
+                        <select id="jornada_ficha" name="jornada" required>
+                            <option value="diurna" {% if datos_ficha.get('jornada', 'diurna') == 'diurna' %}selected{% endif %}>Diurna</option>
+                            <option value="nocturna" {% if datos_ficha.get('jornada') == 'nocturna' %}selected{% endif %}>Nocturna</option>
+                            <option value="mixta" {% if datos_ficha.get('jornada') == 'mixta' %}selected{% endif %}>Mixta</option>
+                            <option value="virtual" {% if datos_ficha.get('jornada') == 'virtual' %}selected{% endif %}>Virtual</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- Asignación opcional de aprendices (RF06) -->
                 <div class="form-field">
-                    <div class="aprendices-header">
-                        <label for="buscarAprendiz">Asignar aprendices (opcional)</label>
-                        <span class="aprendices-count" id="contadorAprendices">0 seleccionados</span>
-                    </div>
-
-                    {% if aprendices %}
-                    <input type="search" id="buscarAprendiz" class="aprendices-search"
-                        placeholder="Buscar aprendiz por nombre o documento...">
-
-                    <div class="aprendices-list" id="listaAprendices">
-                        {% for aprendiz in aprendices %}
-                        <label class="aprendiz-item"
-                            data-filtro="{{ (aprendiz.nombre ~ ' ' ~ aprendiz.apellido ~ ' ' ~ aprendiz.n_documento)|lower }}">
-                            <input type="checkbox" name="aprendices" value="{{ aprendiz.id_aprendiz }}"
-                                {% if (aprendiz.id_aprendiz|string) in seleccionados %}checked{% endif %}>
-                            <span class="aprendiz-info">
-                                <span class="aprendiz-nombre">{{ aprendiz.nombre }} {{ aprendiz.apellido }}</span>
-                                <span class="aprendiz-doc">Doc. {{ aprendiz.n_documento }}</span>
-                            </span>
-                        </label>
-                        {% endfor %}
-                        <p class="aprendices-vacio" id="sinResultadosAprendiz" hidden>
-                            No se encontraron aprendices con esa búsqueda.
-                        </p>
-                    </div>
-                    {% else %}
-                    <p class="aprendices-vacio">No hay aprendices activos registrados todavía.</p>
-                    {% endif %}
+                    <label for="programa_ficha">Programa de formación</label>
+                    <input type="text" id="programa_ficha" name="programa" maxlength="160" required
+                        placeholder="Ej. Análisis y Desarrollo de Software"
+                        value="{{ datos_ficha.get('programa', '') }}">
                 </div>
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-cancelar" id="btnCancelarModal">Cancelar</button>
-                <button type="submit" class="btn-instructor-primary">Guardar proyecto</button>
+                <button type="button" class="btn-cancelar" data-cerrar-modal>Cancelar</button>
+                <button type="submit" class="btn-instructor-primary">Crear ficha</button>
             </div>
         </form>
     </div>
 </div>
+{% endblock %}
 
-<script src="{{ url_for('static', filename='js/panel.js') }}"></script>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/proyecto.js') }}"></script>
 {% endblock %}

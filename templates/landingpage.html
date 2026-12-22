@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
     <!-- Aplica el tema guardado antes de pintar para evitar destellos -->
     <script src="{{ url_for('static', filename='js/tema.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
@@ -34,8 +36,8 @@
                 Gestión y seguimiento a <span class="highlight-verde">Proyectos Formativos</span>
             </h1>
             <p class="hero-description">
-                Conectamos instructores y aprendices en una sola plataforma para optimizar el desarrollo, revisiones y
-                entregables de cada formación.
+                Instructores y aprendices en un solo lugar: entrega avances, recibe observaciones y sigue el estado de
+                cada proyecto formativo.
             </p>
             <div class="hero-actions">
                 <a href="{{ url_for('auth.login') }}" class="btn-primary">Empezar ahora</a>
@@ -127,7 +129,8 @@
                         <img src="{{ url_for('static', filename='img/captura-revisar-entrega.png') }}"
                             alt="Captura de la vista de revisión de entrega en FormaTIC con historial de versiones, archivos adjuntos y formulario de retroalimentación"
                             width="1180" height="780" loading="lazy">
-                        <figcaption>Revisión de entrega: historial de versiones, evidencias y retroalimentación.</figcaption>
+                        <figcaption>Revisión de entrega: historial de versiones, evidencias y retroalimentación.
+                        </figcaption>
                     </figure>
 
                     <div class="workflow-copy">

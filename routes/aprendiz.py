@@ -99,10 +99,21 @@ def panel():
     try:
         no_leidas = _contar_notificaciones_no_leidas(cursor, id_aprendiz)
 
+        # Ficha a la que pertenece el aprendiz
+        cursor.execute(
+            "SELECT fi.codigo_ficha, fi.programa "
+            "FROM aprendices ap "
+            "LEFT JOIN fichas fi ON ap.id_ficha = fi.id_ficha "
+            "WHERE ap.id_aprendiz = %s",
+            (id_aprendiz,),
+        )
+        ficha_aprendiz = cursor.fetchone()
+
         # 1. Único proyecto activo del aprendiz con su resumen de avance
         cursor.execute(
             "SELECT p.id_proyecto, p.nombre_proyecto, p.estado, "
             "p.fecha_inicio, p.fecha_fin, i.id_integrante, "
+            "fi.codigo_ficha, fi.programa AS ficha_programa, "
             "CONCAT(ins.nombre, ' ', ins.apellido) AS instructor_nombre, "
             "COUNT(a.id_asignacion) AS total_actividades, "
             "SUM(CASE WHEN a.estado IN ('entregada', 'en_revision', 'calificada') "
@@ -110,10 +121,12 @@ def panel():
             "FROM integrantes i "
             "JOIN proyectos p ON i.id_proyecto = p.id_proyecto "
             "JOIN instructores ins ON p.id_instructor = ins.id_instructor "
+            "LEFT JOIN fichas fi ON p.id_ficha = fi.id_ficha "
             "LEFT JOIN asignaciones a ON a.id_integrante = i.id_integrante "
             "WHERE i.id_aprendiz = %s AND i.estado = 'activo' "
             "GROUP BY p.id_proyecto, p.nombre_proyecto, p.estado, "
-            "p.fecha_inicio, p.fecha_fin, i.id_integrante, ins.nombre, ins.apellido "
+            "p.fecha_inicio, p.fecha_fin, i.id_integrante, fi.codigo_ficha, "
+            "fi.programa, ins.nombre, ins.apellido "
             "ORDER BY i.fecha_asignacion DESC LIMIT 1",
             (id_aprendiz,),
         )
@@ -158,6 +171,7 @@ def panel():
         aprendiz=aprendiz,
         no_leidas=no_leidas,
         proyecto=proyecto,
+        ficha_aprendiz=ficha_aprendiz,
         cronograma=cronograma,
         notificaciones=notificaciones,
         pagina_activa="inicio",

@@ -118,7 +118,7 @@ def inicio():
     try:
         cursor.execute(
             "SELECT p.id_proyecto, p.nombre_proyecto, p.estado, "
-            "p.fecha_inicio, p.fecha_fin, "
+            "p.fecha_inicio, p.fecha_fin, fi.codigo_ficha, "
             "(SELECT COUNT(*) FROM integrantes i "
             " WHERE i.id_proyecto = p.id_proyecto AND i.estado = 'activo') "
             "AS total_integrantes, "
@@ -140,8 +140,9 @@ def inicio():
             " WHERE i.id_proyecto = p.id_proyecto AND i.estado = 'activo') "
             "AS promedio_notas "
             "FROM proyectos p "
+            "LEFT JOIN fichas fi ON p.id_ficha = fi.id_ficha "
             "WHERE p.id_instructor = %s "
-            "ORDER BY p.id_proyecto DESC",
+            "ORDER BY fi.codigo_ficha ASC, p.id_proyecto DESC",
             (instructor["id"],),
         )
         proyectos = cursor.fetchall()

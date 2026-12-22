@@ -115,6 +115,22 @@ EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MENSAJE_DUPLICADO = "El número de documento o el correo electrónico ya están registrados."
 
 
+def _obtener_fichas_activas():
+    """Devuelve las fichas activas disponibles para el registro de aprendices."""
+    conexion = get_connection()
+    cursor = conexion.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT id_ficha, codigo_ficha, programa, jornada "
+            "FROM fichas WHERE estado = 'activa' "
+            "ORDER BY codigo_ficha ASC"
+        )
+        return cursor.fetchall()
+    finally:
+        cursor.close()
+        conexion.close()
+
+
 @auth_bp.route("/registro", methods=["GET", "POST"])
 def registro():
     """Registra una nueva cuenta de aprendiz (RF01).
@@ -125,12 +141,15 @@ def registro():
     if request.method == "GET" and "user_id" in session:
         return _redirigir_segun_rol(session.get("rol"))
 
+    fichas = _obtener_fichas_activas()
+
     if request.method == "POST":
         # Rol fijo en servidor: ignoramos cualquier "rol" que llegue en el formulario
         documento = request.form.get("documento", "").strip()
         nombre = request.form.get("nombre", "").strip()
         apellido = request.form.get("apellido", "").strip()
         correo = request.form.get("correo", "").strip().lower()
+        id_ficha_str = request.form.get("id_ficha", "").strip()
         password = request.form.get("password", "")
         confirmar_password = request.form.get("confirmar_password", "")
 
@@ -139,11 +158,17 @@ def registro():
             "nombre": nombre,
             "apellido": apellido,
             "correo": correo,
+            "id_ficha": id_ficha_str,
         }
+
+        ids_fichas_validas = {str(f["id_ficha"]) for f in fichas}
+        id_ficha = int(id_ficha_str) if id_ficha_str in ids_fichas_validas else None
 
         error = None
         if not all([documento, nombre, apellido, correo, password, confirmar_password]):
             error = "Todos los campos son obligatorios."
+        elif fichas and id_ficha is None:
+            error = "Selecciona una ficha de formación válida."
         elif not re.fullmatch(r"\d{6,12}", documento):
             error = "El número de documento debe tener entre 6 y 12 dígitos."
         elif len(nombre) > 140 or len(apellido) > 140:
@@ -156,7 +181,7 @@ def registro():
             error = "Las contraseñas no coinciden."
 
         if error:
-            return render_template("registro.html", datos=datos, error=error)
+            return render_template("registro.html", datos=datos, fichas=fichas, error=error)
 
         conexion = get_connection()
         cursor = conexion.cursor()
@@ -176,7 +201,7 @@ def registro():
             )
             if cursor.fetchone():
                 return render_template(
-                    "registro.html", datos=datos, error=MENSAJE_DUPLICADO
+                    "registro.html", datos=datos, fichas=fichas, error=MENSAJE_DUPLICADO
                 )
 
             hash_contrasena = bcrypt.hashpw(
@@ -186,15 +211,15 @@ def registro():
             try:
                 cursor.execute(
                     "INSERT INTO aprendices "
-                    "(n_documento, nombre, apellido, correo, contrasena) "
-                    "VALUES (%s, %s, %s, %s, %s)",
-                    (documento, nombre, apellido, correo, hash_contrasena),
+                    "(n_documento, nombre, apellido, correo, contrasena, id_ficha) "
+                    "VALUES (%s, %s, %s, %s, %s, %s)",
+                    (documento, nombre, apellido, correo, hash_contrasena, id_ficha),
                 )
                 conexion.commit()
             except mysql.connector.IntegrityError:
                 conexion.rollback()
                 return render_template(
-                    "registro.html", datos=datos, error=MENSAJE_DUPLICADO
+                    "registro.html", datos=datos, fichas=fichas, error=MENSAJE_DUPLICADO
                 )
         finally:
             cursor.close()
@@ -203,7 +228,7 @@ def registro():
         flash("Cuenta de aprendiz creada correctamente. Ya puedes iniciar sesión.", "exito")
         return redirect(url_for("auth.login"))
 
-    return render_template("registro.html", datos={}, error=None)
+    return render_template("registro.html", datos={}, fichas=fichas, error=None)
 
 
 def _tabla_por_rol(rol):
@@ -231,11 +256,21 @@ def configuracion():
     conexion = get_connection()
     cursor = conexion.cursor(dictionary=True)
     try:
-        cursor.execute(
-            f"SELECT {col_id} AS id, n_documento, nombre, apellido, correo, estado "
-            f"FROM {tabla} WHERE {col_id} = %s",
-            (user_id,),
-        )
+        if rol == "aprendiz":
+            cursor.execute(
+                "SELECT ap.id_aprendiz AS id, ap.n_documento, ap.nombre, ap.apellido, "
+                "ap.correo, ap.estado, fi.codigo_ficha, fi.programa AS ficha_programa "
+                "FROM aprendices ap "
+                "LEFT JOIN fichas fi ON ap.id_ficha = fi.id_ficha "
+                "WHERE ap.id_aprendiz = %s",
+                (user_id,),
+            )
+        else:
+            cursor.execute(
+                f"SELECT {col_id} AS id, n_documento, nombre, apellido, correo, estado "
+                f"FROM {tabla} WHERE {col_id} = %s",
+                (user_id,),
+            )
         usuario = cursor.fetchone()
         if not usuario:
             session.clear()

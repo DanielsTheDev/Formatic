@@ -20,7 +20,13 @@
     <section class="instructor-section" aria-labelledby="titulo-mi-proyecto">
         <div class="ui-page-header">
             <div>
-                <p class="ui-page-pretitle">Mi proyecto formativo</p>
+                <p class="ui-page-pretitle">
+                    {% if proyecto.codigo_ficha %}
+                    Ficha {{ proyecto.codigo_ficha }} · {{ proyecto.ficha_programa }}
+                    {% else %}
+                    Mi proyecto formativo
+                    {% endif %}
+                </p>
                 <div class="ui-title-row">
                     <h1 id="titulo-mi-proyecto" class="ui-page-title">{{ proyecto.nombre_proyecto }}</h1>
                     {% if proyecto.estado == 'activo' %}
@@ -75,7 +81,13 @@
     {% else %}
     <div class="ui-card">
         <div class="ui-card-body">
-            <p class="empty-state-text">Aún no tienes un proyecto formativo asignado.</p>
+            <p class="empty-state-text">
+                {% if ficha_aprendiz and ficha_aprendiz.codigo_ficha %}
+                Estás en la ficha {{ ficha_aprendiz.codigo_ficha }} ({{ ficha_aprendiz.programa }}). Tu instructor aún no te ha asignado un proyecto formativo.
+                {% else %}
+                Aún no tienes un proyecto formativo asignado.
+                {% endif %}
+            </p>
         </div>
     </div>
     {% endif %}

@@ -20,7 +20,11 @@
             <div>
                 <nav aria-label="Ruta de navegación">
                     <ol class="ui-breadcrumb">
-                        <li><a href="{{ url_for('instructor.panel') }}">Panel</a></li>
+                        <li><a href="{{ url_for('instructor.panel') }}">Mis fichas</a></li>
+                        {% if proyecto.id_ficha %}
+                        <li class="ui-breadcrumb-sep" aria-hidden="true">/</li>
+                        <li><a href="{{ url_for('instructor.ver_ficha', id_ficha=proyecto.id_ficha) }}">Ficha {{ proyecto.codigo_ficha }}</a></li>
+                        {% endif %}
                         <li class="ui-breadcrumb-sep" aria-hidden="true">/</li>
                         <li aria-current="page">{{ proyecto.nombre_proyecto }}</li>
                     </ol>
